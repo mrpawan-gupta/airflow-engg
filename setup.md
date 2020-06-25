@@ -96,6 +96,10 @@ print(fernet_key.decode())
         - `sql_alchemy_conn = mysql://airflow:airflow@localhost:3306/airflow`
         - `broker_url = amqp://urbanpiper:urbanpiper@localhost:5672/uphost`
 - `airflow initdb` (If any issues fix it and do `airflow resetdb`)
+- Ingest variables
+    - Copy variables.example.json to variables.json
+    - Change variable values accordingly
+    - `airflow variable --import variables.json`
 - Run application
     - `airflow webserver`
     - `airflow worker`
