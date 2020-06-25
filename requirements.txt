@@ -1,0 +1,2 @@
+apache-airflow[mysql,celery,crypto]==1.10.10
+ipython==7.15.0
