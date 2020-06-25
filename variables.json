@@ -1,4 +1,0 @@
-{
-  "etl_sql_path": "/opt/urbanpiper/etl/etl/sql/",
-  "etl_sh_path": "/opt/urbanpiper/etl/etl/sh/"
-}
