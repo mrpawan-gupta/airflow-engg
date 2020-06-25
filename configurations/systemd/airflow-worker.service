@@ -4,11 +4,10 @@ After=network.target mysql.service rabbitmq-server.service
 Wants=mysql.service rabbitmq-server.service
 
 [Service]
-EnvironmentFile=/opt/urbanpiper/taskflow/ENV.sh
-User=airflow
-Group=airflow
+User=ubuntu
+Group=ubuntu
 Type=simple
-ExecStart=/opt/urbanpiper/taskflow/venv/bin/airflow celery worker
+ExecStart=/opt/urbanpiper/taskflow/bin/worker.sh
 Restart=on-failure
 RestartSec=10s
 
