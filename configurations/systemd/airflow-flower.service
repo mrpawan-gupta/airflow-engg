@@ -8,7 +8,7 @@ EnvironmentFile=/opt/urbanpiper/taskflow/ENV.sh
 User=airflow
 Group=airflow
 Type=simple
-ExecStart=/bin/airflow celery flower
+ExecStart=/opt/urbanpiper/taskflow/venv/bin/airflow celery flower
 Restart=on-failure
 RestartSec=5s
 
