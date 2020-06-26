@@ -51,15 +51,14 @@ do
                             WHERE id > $MAX_ID\
                             ORDER BY id limit $LIMIT\
                         ) as fs;"`
-        echo $MAX_ID
+
         FILENAME_MAX_ID=$MAX_ID
-        if [ ! -n $MAX_ID ]; then
-            echo "not null"
-        else
+        if [[ $MAX_ID -eq NULL ]]; then
             FILENAME_MAX_ID=$OLD_MAX_ID
+            MAX_ID=$TOTAL_MAX_ID
             break;
         fi
-        echo "New Max Id - MAX_ID" >> $LOG_FILE
+        echo "New Max Id - $MAX_ID" >> $LOG_FILE
     done
 
     echo "Compressing file - $FILENAME"
