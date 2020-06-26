@@ -53,7 +53,9 @@ do
                         ) as fs;"`
         echo $MAX_ID
         FILENAME_MAX_ID=$MAX_ID
-        if [ -n $MAX_ID ]; then
+        if [ ! -n $MAX_ID ]; then
+            echo "not null"
+        else
             FILENAME_MAX_ID=$OLD_MAX_ID
             break;
         fi
@@ -72,5 +74,8 @@ for f in `cat "$STORAGE_PATH/users_data_files.txt"`; do
     aws s3 cp "$STORAGE_PATH/$f" $S3_BUCKET_PATH
 done
 aws s3 cp "$STORAGE_PATH/users_data_files.txt" $S3_BUCKET_PATH
+
+rm -rf "$STORAGE_PATH/users_data_files.txt"
+rm -rf "$STORAGE_PATH/users-*"
 
 # Find maximum number - aws s3 ls s3://up-data/db-dumps/ | grep -i "ch_common_order-" | grep -v NULL | awk '{print $4}' | cut -d'-' -f 2 | sort -n | sed -n '$s/^//p'

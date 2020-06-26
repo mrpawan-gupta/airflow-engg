@@ -13,7 +13,7 @@ export MYSQL_R_PASS="Up123pU"
 export MYSQL_R_DB="local"
 
 export S3_BUCKET_PATH="s3://dummy/db-dumps/"
-export STORAGE_PATH="/mnt/storage1/etl/"
+export STORAGE_PATH="/opt/urbanpiper/storage/"
 
 export AIRFLOW__CORE__FERNET_KEY="dummy-fernet-key"
 export AIRFLOW__CORE__SQL_ALCHEMY_CONN="mysql://$AF_MYSQL_USER:$AF_MYSQL_PASS@$AF_MYSQL_HOST:$AF_MYSQL_PORT/$AF_MYSQL_DB"
