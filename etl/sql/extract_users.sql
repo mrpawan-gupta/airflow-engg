@@ -1,18 +1,44 @@
 SELECT
-    ub.id as userbiz_id, ub.biz_id, ub.user_id, au.username,
-    au.first_name, au.last_name, au.date_joined,
-    ub.created, ub.current_level,
-    ub.biz_specific_sequence_number, ub.transactional_emails_enabled,
-    ub.promo_emails_enabled, ub.is_staff, ub.is_active,
-    ub.signup_channel, ubp.email_notifications, ubp.sms_notifications,
-    ubp.email_activation_key, ubp.phone_validation_key, ubp.email, ubp.phone,
-    ubp.is_developer, ubp.phone_validated, ubp.email_validated,
-    ubp.birthdate, ubp.gender, ubp.timezone, ubp.anniversary,
-    ubp.current_city, ub.current_balance, ub.current_points,
-    ubp.address, ub.pending_points, au.is_superuser, au.last_login, ub.updated
+    ub.id,
+    ub.biz_id,
+    ub.user_id,
+    au.username,
+    COALESCE(au.first_name, "") AS first_name,
+    COALESCE(au.last_name, "") AS last_name,
+    CONVERT_TZ(au.date_joined, "America/Los_Angeles", "UTC") AS date_joined,
+    CONVERT_TZ(ub.created, "America/Los_Angeles", "UTC") AS created,
+    COALESCE(ub.current_level, "") AS current_level,
+    COALESCE(ub.biz_specific_sequence_number, "") AS biz_specific_sequence_number,
+    COALESCE(ub.transactional_emails_enabled, "") AS transactional_emails_enabled,
+    COALESCE(ub.promo_emails_enabled, "") AS promo_emails_enabled,
+    ub.is_staff,
+    ub.is_active,
+    COALESCE(ub.signup_channel, "") AS signup_channel,
+    ubp.email_notifications,
+    ubp.sms_notifications,
+    COALESCE(ubp.email_activation_key, "") AS email_activation_key,
+    COALESCE(ubp.phone_validation_key, "") AS phone_validation_key,
+    COALESCE(ubp.email, "") AS email,
+    COALESCE(ubp.phone, "") AS phone,
+    ubp.is_developer,
+    ubp.phone_validated,
+    ubp.email_validated,
+    COALESCE(ubp.birthdate, "") AS birthdate,
+    COALESCE(ubp.gender, "") AS gender,
+    COALESCE(ubp.timezone, "") AS timezone,
+    COALESCE(ubp.anniversary, "") AS anniversary,
+    COALESCE(ubp.current_city, "") AS current_city,
+    COALESCE(ub.current_balance, "") AS current_balance,
+    ub.current_points,
+    COALESCE(ubp.address, "") AS address,
+    ub.pending_points,
+    au.is_superuser,
+    CONVERT_TZ(au.last_login, "America/Los_Angeles", "UTC") AS last_login,
+    CONVERT_TZ(ub.updated, "America/Los_Angeles", "UTC") AS updated
 FROM common_userbiz ub
 JOIN common_userbizprofile ubp on ub.id = ubp.userbiz_id
 JOIN auth_user au on ub.user_id = au.id
-{filters}
-GROUP BY ub.id {limit}
-ORDER BY ub.id;
+%(filters)s
+GROUP BY ub.id
+ORDER BY ub.id
+%(limit)s

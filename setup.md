@@ -87,6 +87,10 @@ print(fernet_key.decode())
     - `sudo rabbitmqctl add_user admin password`
     - `sudo rabbitmqctl set_user_tags admin administrator`
     - `sudo rabbitmqctl set_permissions -p / admin ".*" ".*" ".*"`
+ 
+#### AWS Cli setup
+- sudo apt install awscli
+- aws configure # Add proper credentials
 
 #### Airflow Configuration changes
 - Source venv
