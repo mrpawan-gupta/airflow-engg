@@ -104,3 +104,26 @@ print(fernet_key.decode())
     - `airflow webserver`
     - `airflow worker`
     - `airflow scheduler`
+
+- Add authentication
+    - in airflow.cfg
+        - under [webserver]
+            - authenticate = True
+            - auth_backend = airflow.contrib.auth.backends.password_auth
+    - cd /opt/urbanpiper/taskflow
+    - source /opt/urbanpiper/taskflow/ENV.sh
+    - Run the below python command
+    ```
+    import airflow
+    from airflow import models, settings
+    from airflow.contrib.auth.backends.password_auth import PasswordUser
+    user = PasswordUser(models.User())
+    user.username = 'new_user_name'
+    user.email = 'new_user_email@example.com'
+    user.password = 'set_the_password'
+    session = settings.Session()
+    session.add(user)
+    session.commit()
+    session.close()
+    exit()
+    ```
