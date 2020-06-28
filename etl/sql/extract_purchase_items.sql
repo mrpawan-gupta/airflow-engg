@@ -8,14 +8,10 @@ SELECT
     COALESCE(s.reward_url, "") AS reward_url,
     COALESCE(s.sku_id, "") AS sku_id,
     COALESCE(s.pospurchase_id, "") AS pospurchase_id,
-    COALESCE(p.userbiz_id, "") AS userbiz_id,
-    COALESCE(l.biz_location_id, "") AS biz_location_id
+    (SELECT userbiz_id FROM common_pospurchase WHERE id=s.`pospurchase_id` LIMIT 1) AS userbiz_id,
+    (SELECT biz_location_id FROM common_pospurchase WHERE id=s.`pospurchase_id` LIMIT 1) AS biz_location_id
 FROM common_purchasesku s
-LEFT JOIN common_pospurchase p
-    ON s.pospurchase_id = p.id
-LEFT JOIN common_bizlocation l
-    ON p.biz_location_id = l.biz_location_id
-WHERE p.biz_id IS NOT NULL
+WHERE s.pospurchase_id IS NOT NULL
 %(filters)s
 ORDER BY s.id
 %(limit)s
