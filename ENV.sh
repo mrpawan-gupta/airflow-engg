@@ -1,5 +1,5 @@
-export AIRFLOW_HOME="/opt/urbanpiper/taskflow"
-export PYTHONPATH="${PYTHONPATH}:${AIRFLOW_HOME}"
+export PROJECT_ROOT="/Users/tohidur/work/up/taskflow"
+export PYTHONPATH="${PYTHONPATH}:${PROJECT_ROOT}"
 
 export AF_MYSQL_HOST="localhost"
 export AF_MYSQL_USER="airflow"
@@ -12,8 +12,13 @@ export MYSQL_R_USER="root"
 export MYSQL_R_PASS="Up123pU"
 export MYSQL_R_DB="local"
 
-export S3_BUCKET_PATH="s3://dummy/db-dumps/"
-export STORAGE_PATH="/opt/urbanpiper/storage/"
+export S3_BUCKET_PATH="s3://dummy/db-dumps"
+export STORAGE_PATH="/opt/urbanpiper/storage"
+export DATA_FILES_SUFFIX="-data-files.txt"
 
+export CH_SERVER_STORAGE="/mnt/ebs_gp2_2/etl"
+export CH_SERVER_IP="54.169.103.206"
+
+export AIRFLOW_HOME="$PROJECT_ROOT"
 export AIRFLOW__CORE__FERNET_KEY="dummy-fernet-key"
 export AIRFLOW__CORE__SQL_ALCHEMY_CONN="mysql://$AF_MYSQL_USER:$AF_MYSQL_PASS@$AF_MYSQL_HOST:$AF_MYSQL_PORT/$AF_MYSQL_DB"

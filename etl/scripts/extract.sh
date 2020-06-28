@@ -1,25 +1,43 @@
 #!/usr/bin/env bash
 
-LOG_FILE="/opt/urbanpiper/logs/extract-users-$(date '+%Y-%m-%d').log"
-STORAGE_PATH=$(echo $STORAGE_PATH)
-S3_BUCKET_PATH=$(echo $S3_BUCKET_PATH)
-MYSQL_R_USER=$(echo $MYSQL_R_USER)
-MYSQL_R_HOST=$(echo $MYSQL_R_HOST)
-MYSQL_R_PASS=$(echo $MYSQL_R_PASS)
-MYSQL_R_DB=$(echo $MYSQL_R_DB)
+TYPE=$1
+
+PROJECT_ROOT="$PROJECT_ROOT"
+STORAGE_PATH=$STORAGE_PATH
+S3_BUCKET_PATH=$S3_BUCKET_PATH
+MYSQL_R_USER=$MYSQL_R_USER
+MYSQL_R_HOST=$MYSQL_R_HOST
+MYSQL_R_PASS=$MYSQL_R_PASS
+MYSQL_R_DB=$MYSQL_R_DB
+DATA_FILES_SUFFIX=$DATA_FILES_SUFFIX
+
+
+if [[ ! $TYPE =~ ^(users|orders)$ ]]; then
+    echo "Unknown script type"
+    exit 1;
+fi
+
+if [[ $TYPE = users ]]; then
+    TABLE="common_userbiz AS ub"
+    ID_FIELD="ub.id"
+elif [[ $TYPE = orders ]]; then
+    TABLE="common_order AS co"
+    ID_FIELD="co.id"
+fi
+
+LOG_FILE="/opt/urbanpiper/logs/extract-$TYPE-$(date '+%Y-%m-%d').log"
 
 TOTAL_MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
-                -e "select max(id) from common_userbiz"`
+                -e "select max(id) from $TABLE"`
 
 MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
-                -e "select min(id) from common_userbiz"`
+                -e "select min(id) from $TABLE"`
 
 LIMIT=30000
 ENTRY_PER_FILE=10000000
 SEQ_COUNT=$(($ENTRY_PER_FILE / $LIMIT))
 
-METADATA_FILE="$STORAGE_PATH/users_data_files.txt"
-echo "" > $METADATA_FILE
+METADATA_FILE="$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
 
 echo "Extract Order data" >> $LOG_FILE
 echo "================================" >> $LOG_FILE
@@ -32,14 +50,15 @@ COUNT=0
 while [[ $MAX_ID -lt $TOTAL_MAX_ID ]]
 do
     FILENAME_MIN_ID=$MAX_ID
-    FILENAME="users-$COUNT.tsv"
+    FILENAME="$TYPE-$COUNT.tsv"
     echo "Starting - $FILENAME" >> $LOG_FILE
     echo "Max ID - $MAX_ID" >> $LOG_FILE
 
     for j in `seq 1 $SEQ_COUNT`; do
-        SQL=$(sed -e "s/\%(filters)s/WHERE ub.id > $MAX_ID/g" \
+        SQL=$(sed -e "s/\%(filters)s/WHERE $ID_FIELD > $MAX_ID/g" \
                   -e "s/\%(limit)s/LIMIT $LIMIT/g" \
-                  <<< $(cat ../../../../sql/extract_users.sql))
+                  <<< $(cat "$PROJECT_ROOT/etl/sql/extract_$(echo $TYPE).sql"))
+        echo $SQL
         mysql -N -u $MYSQL_R_USER -h $MYSQL_R_HOST --password=$MYSQL_R_PASS $MYSQL_R_DB -e "$SQL" \
             >> "$STORAGE_PATH/$FILENAME"
 
@@ -47,9 +66,10 @@ do
         MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
                     -e "SELECT MAX(id)\
                         FROM (\
-                            SELECT * FROM common_userbiz\
-                            WHERE id > $MAX_ID\
-                            ORDER BY id limit $LIMIT\
+                            SELECT * FROM $TABLE\
+                            WHERE $ID_FIELD > $MAX_ID\
+                            ORDER BY $ID_FIELD \
+                            LIMIT $LIMIT\
                         ) as fs;"`
 
         FILENAME_MAX_ID=$MAX_ID
@@ -63,18 +83,18 @@ do
 
     echo "Compressing file - $FILENAME"
     gzip "$STORAGE_PATH/$FILENAME"
-    mv "$STORAGE_PATH/$FILENAME.gz" "$STORAGE_PATH/$FILENAME-$COUNT-$FILENAME_MIN_ID-$FILENAME_MAX_ID.tsv.gz"
-    echo "$FILENAME-$COUNT-$FILENAME_MIN_ID-$FILENAME_MAX_ID.tsv.gz" >> "$STORAGE_PATH/users_data_files.txt"
+    mv "$STORAGE_PATH/$FILENAME.gz" "$STORAGE_PATH/$TYPE-$COUNT-$FILENAME_MIN_ID-$FILENAME_MAX_ID.tsv.gz"
+    echo "$TYPE-$COUNT-$FILENAME_MIN_ID-$FILENAME_MAX_ID.tsv.gz" >> "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
 
     COUNT=$(($COUNT + 1))
 done
-
-for f in `cat "$STORAGE_PATH/users_data_files.txt"`; do
-    aws s3 cp "$STORAGE_PATH/$f" $S3_BUCKET_PATH
+exit;
+for f in `cat "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"`; do
+    aws s3 cp "$STORAGE_PATH/$f" "$S3_BUCKET_PATH"
 done
-aws s3 cp "$STORAGE_PATH/users_data_files.txt" $S3_BUCKET_PATH
+aws s3 cp "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX" "$S3_BUCKET_PATH"
 
-rm -rf "$STORAGE_PATH/users_data_files.txt"
-rm -rf "$STORAGE_PATH/users-*"
+rm -rf "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
+rm -rf "$STORAGE_PATH/$TYPE-*"
 
 # Find maximum number - aws s3 ls s3://up-data/db-dumps/ | grep -i "ch_common_order-" | grep -v NULL | awk '{print $4}' | cut -d'-' -f 2 | sort -n | sed -n '$s/^//p'
