@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS order_items_log(
+CREATE TABLE IF NOT EXISTS default.order_items_log(
   id                        UInt64,
   order_id                  UInt64,
   biz_item_id               Nullable(UInt64),

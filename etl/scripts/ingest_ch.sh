@@ -9,7 +9,7 @@ CH_PASS="$CH_PASS"
 S3_BUCKET_PATH="$S3_BUCKET_PATH"
 DATA_FILES_SUFFIX="$DATA_FILES_SUFFIX"
 
-if [[ ! "$TYPE" =~ ^(users|orders|order_items)$ ]]; then
+if [[ ! "$TYPE" =~ ^(users|orders|order_items|biz_locations|ext_rqst_log|feedback|purchase_items|purchases)$ ]]; then
     echo "Unknown script type"
     exit 1;
 fi
