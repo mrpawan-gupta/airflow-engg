@@ -104,6 +104,7 @@ print(fernet_key.decode())
     - Copy variables.example.json to variables.json
     - Change variable values accordingly
     - `airflow variable --import variables.json`
+
 - Run application
     - `airflow webserver`
     - `airflow worker`
@@ -131,3 +132,6 @@ print(fernet_key.decode())
     session.close()
     exit()
     ```
+ 
+ - Configure SSH Access of CH server from Airflow server
+    - Don't forget open 22 port for Airflow server in AWS security group

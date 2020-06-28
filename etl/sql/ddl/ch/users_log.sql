@@ -35,5 +35,6 @@ CREATE TABLE IF NOT EXISTS default.users_log (
      is_superuser                   Nullable(UInt8),
      last_login                     Nullable(DateTime),
      updated                        DateTime
-) ENGINE = Log
+) ENGINE=MergeTree
+ORDER BY (biz_id, id)
 SETTINGS storage_policy='ebs_gp2_1_primary';

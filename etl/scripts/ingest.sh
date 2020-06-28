@@ -6,12 +6,12 @@ PROJECT_ROOT="$PROJECT_ROOT"
 CH_SERVER_IP="$CH_SERVER_IP"
 CH_SERVER_STORAGE="$CH_SERVER_STORAGE"
 
-if [[ ! $TYPE =~ ^(users|orders)$ ]]; then
+if [[ ! $TYPE =~ ^(users|orders|order_items)$ ]]; then
     echo "Unknown script type"
     exit 1;
 fi
 
-bash "$PROJECT_ROOT/etl/scripts/copy_to_ch_server.sh" $TYPE
+"$PROJECT_ROOT/etl/scripts/copy_to_ch_server.sh" $TYPE
 
 bash_script="source $CH_SERVER_STORAGE/ENV.sh
              && chmod +x $CH_SERVER_STORAGE/ingest_ch.sh

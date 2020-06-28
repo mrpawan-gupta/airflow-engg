@@ -18,6 +18,7 @@ export DATA_FILES_SUFFIX="-data-files.txt"
 
 export CH_SERVER_STORAGE="/mnt/ebs_gp2_2/etl"
 export CH_SERVER_IP="54.169.103.206"
+export CH_PASS="Up123pU"
 
 export AIRFLOW_HOME="$PROJECT_ROOT"
 export AIRFLOW__CORE__FERNET_KEY="dummy-fernet-key"

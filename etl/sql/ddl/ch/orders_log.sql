@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS default.orders_log(
     dispatched_at                       Nullable(DateTime),
     driver_assigned_at                  Nullable(DateTime),
     driver_reached_shop_at              Nullable(DateTime),
-    expired_at                          Nullable(DateTime)
+    expired_at                          Nullable(DateTime),
     food_ready_at                       Nullable(DateTime),
     fulfillment_mode                    Nullable(String),
     id                                  UInt64,
@@ -56,4 +56,6 @@ CREATE TABLE IF NOT EXISTS default.orders_log(
     user_id                             UInt64,
     userbiz_id                          Nullable(UInt64),
     wallet_credit_applied               Nullable(Float64)
-) ENGINE = Log SETTINGS storage_policy='ebs_gp2_1_primary';
+) ENGINE=MergeTree
+ORDER BY (biz_id, id)
+SETTINGS storage_policy = 'ebs_gp2_1_primary';

@@ -30,14 +30,15 @@ SELECT
     COALESCE(ubp.current_city, "") AS current_city,
     COALESCE(ub.current_balance, "") AS current_balance,
     COALESCE(ub.current_points, "") AS current_points,
-    COALESCE(ubp.address, "") AS address,
     COALESCE(ub.pending_points, "") AS pending_points,
+    COALESCE(ubp.address, "") AS address,
     COALESCE(au.is_superuser, "") AS is_superuser,
     CONVERT_TZ(au.last_login, "America/Los_Angeles", "UTC") AS last_login,
     CONVERT_TZ(ub.updated, "America/Los_Angeles", "UTC") AS updated
 FROM common_userbiz ub
 JOIN common_userbizprofile ubp on ub.id = ubp.userbiz_id
 JOIN auth_user au on ub.user_id = au.id
+WHERE ub.biz_id IS NOT NULL
 %(filters)s
 GROUP BY ub.id
 ORDER BY ub.id

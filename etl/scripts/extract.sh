@@ -12,7 +12,7 @@ MYSQL_R_DB=$MYSQL_R_DB
 DATA_FILES_SUFFIX=$DATA_FILES_SUFFIX
 
 
-if [[ ! $TYPE =~ ^(users|orders)$ ]]; then
+if [[ ! $TYPE =~ ^(users|orders|order_items)$ ]]; then
     echo "Unknown script type"
     exit 1;
 fi
@@ -23,6 +23,9 @@ if [[ $TYPE = users ]]; then
 elif [[ $TYPE = orders ]]; then
     TABLE="common_order AS co"
     ID_FIELD="co.id"
+elif [[ $TYPE = order_items ]]; then
+    TABLE="common_orderitem AS oi"
+    ID_FIELD="oi.id"
 fi
 
 LOG_FILE="/opt/urbanpiper/logs/extract-$TYPE-$(date '+%Y-%m-%d').log"
@@ -55,10 +58,10 @@ do
     echo "Max ID - $MAX_ID" >> $LOG_FILE
 
     for j in `seq 1 $SEQ_COUNT`; do
-        SQL=$(sed -e "s/\%(filters)s/WHERE $ID_FIELD > $MAX_ID/g" \
+        SQL=$(sed -e "s/\%(filters)s/AND $ID_FIELD > $MAX_ID/g" \
                   -e "s/\%(limit)s/LIMIT $LIMIT/g" \
                   <<< $(cat "$PROJECT_ROOT/etl/sql/extract_$(echo $TYPE).sql"))
-        echo $SQL
+
         mysql -N -u $MYSQL_R_USER -h $MYSQL_R_HOST --password=$MYSQL_R_PASS $MYSQL_R_DB -e "$SQL" \
             >> "$STORAGE_PATH/$FILENAME"
 
@@ -88,13 +91,13 @@ do
 
     COUNT=$(($COUNT + 1))
 done
-exit;
+
 for f in `cat "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"`; do
     aws s3 cp "$STORAGE_PATH/$f" "$S3_BUCKET_PATH"
+    rm -rf "$STORAGE_PATH/$f"
 done
-aws s3 cp "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX" "$S3_BUCKET_PATH"
 
+aws s3 cp "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX" "$S3_BUCKET_PATH"
 rm -rf "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
-rm -rf "$STORAGE_PATH/$TYPE-*"
 
 # Find maximum number - aws s3 ls s3://up-data/db-dumps/ | grep -i "ch_common_order-" | grep -v NULL | awk '{print $4}' | cut -d'-' -f 2 | sort -n | sed -n '$s/^//p'

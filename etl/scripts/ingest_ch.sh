@@ -9,7 +9,7 @@ CH_PASS="$CH_PASS"
 S3_BUCKET_PATH="$S3_BUCKET_PATH"
 DATA_FILES_SUFFIX="$DATA_FILES_SUFFIX"
 
-if [[ ! "$TYPE" =~ ^(users|orders)$ ]]; then
+if [[ ! "$TYPE" =~ ^(users|orders|order_items)$ ]]; then
     echo "Unknown script type"
     exit 1;
 fi
@@ -17,16 +17,15 @@ fi
 DATA_FILES="$TYPE$DATA_FILES_SUFFIX"
 DDL_QUERY=$(cat "$CH_SERVER_STORAGE/$(echo $TYPE)_log.sql")
 LOG_QUERY="INSERT INTO default.$(echo $TYPE)_log FORMAT TSV"
-INGEST_QUERY=$(cat "$CH_SERVER_STORAGE/users.sql")
+INGEST_QUERY=$(cat "$CH_SERVER_STORAGE/$TYPE.sql")
 
 aws s3 cp "$S3_BUCKET_PATH/$DATA_FILES" ./
-clickhouse-client --host=0.0.0.0 --password=$CH_PASS --query="$DDL_QUERY"
+clickhouse-client --host=0.0.0.0 --password="$CH_PASS" --query="$DDL_QUERY"
 
 for FILENAME in `cat $DATA_FILES`; do
     echo "Processing $FILENAME"
 
     if [[ ! -f "./$FILENAME" ]]; then
-        echo "File is already there"
         aws s3 cp "$S3_BUCKET_PATH/$FILENAME" ./
     fi;
 

@@ -122,6 +122,7 @@ LEFT JOIN common_userbiz ub ON ub.biz_id=co.biz_id AND ub.user_id=co.biz_id
 LEFT JOIN common_redemptioncode rc ON co.coupon_id = rc.id
 LEFT JOIN common_reward rw ON rc.reward_id = rw.reward_id
 LEFT JOIN common_platformorder pl ON pl.order_id = co.id
+WHERE co.biz_id IS NOT NULL
 %(filters)s
 ORDER BY co.id
 %(limit)s

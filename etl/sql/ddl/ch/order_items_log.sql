@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS order_items_log(
+  id                        UInt64,
+  order_id                  UInt64,
+  biz_item_id               Nullable(UInt64),
+  item_quantity             Nullable(UInt16),
+  item_total                Nullable(Float64),
+  item_price                Nullable(Float64),
+  srvc_tax_rate_applied     Nullable(Float64),
+  vat_rate_applied          Nullable(Float64),
+  discount                  Nullable(Float64),
+  item_weight               Nullable(Float64),
+  total_charge              Nullable(Float64),
+  total_tax                 Nullable(Float64),
+  created                   DateTime,
+  biz_id                    UInt64,
+  userbiz_id                Nullable(UInt64),
+  order_state               Nullable(String),
+  category_id               Nullable(UInt64),
+  order_channel             Nullable(String)
+  biz_location_id           Nullable(UInt64),
+  biz_location_name         Nullable(String),
+  order_total               Nullable(Float64),
+  order_subtotal            Nullable(Float64),
+  platform_order_id         Nullable(UInt64),
+  city                      Nullable(String),
+  delivery_date             Nullable(DateTime),
+  payment_mode              Nullable(String),
+  fulfillment_mode          Nullable(String),
+  coupon_text               Nullable(String)
+) ENGINE=MergeTree ORDER BY (biz_id, id)
+SETTINGS storage_policy='ebs_gp2_1_primary';
