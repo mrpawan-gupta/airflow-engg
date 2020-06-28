@@ -2,7 +2,7 @@ from airflow.models import BaseOperator
 from airflow.hooks.mysql_hook import MySqlHook
 
 
-class MySQLTOS3Operator(BaseOperator):
+class MySQLToS3Operator(BaseOperator):
     template_fields = ('sql',)
     template_ext = ('.sql',)
     ui_color = '#ededed'

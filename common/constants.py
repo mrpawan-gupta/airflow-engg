@@ -4,12 +4,14 @@ DAG_DEFAULT_ARGS = {
 }
 
 # Connection ids
-CONN_MYSQL_PROD = "mysql_prod"
-CONN_SSH_CH_SERVER = "ssh_ch_server"
-CONN_S3 = "s3_conn"
+MYSQL_CONN_ID = "mysql_conn"
+SSH_CH_SERVER_CONN_ID = "ssh_ch_server_conn"
+S3_CONN_ID = "s3_conn"
+CH_CONN_ID = "ch_conn"
 
 
-# SQL file
-EXTRACT_USERS = 'extract_users.sql'
+# ETL TYPES
+ETL_TYPE_USERS = "users"
 
-
+# CLICKHOUSE_TABLES
+CH_TABLE_USERS = 'users'

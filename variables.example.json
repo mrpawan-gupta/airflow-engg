@@ -1,4 +1,4 @@
 {
   "etl_sql_path": "/opt/urbanpiper/taskflow/etl/sql/",
-  "etl_sh_path": "/opt/urbanpiper/taskflow/etl/sh/"
+  "etl_scripts_path": "/opt/urbanpiper/taskflow/etl/scripts/",
 }

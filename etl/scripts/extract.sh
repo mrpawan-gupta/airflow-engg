@@ -93,11 +93,11 @@ do
 done
 
 for f in `cat "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"`; do
-    aws s3 cp "$STORAGE_PATH/$f" "$S3_BUCKET_PATH"
-    rm -rf "$STORAGE_PATH/$f"
+    aws s3 cp "$STORAGE_PATH/$f" "$S3_BUCKET_PATH/" >> $LOG_FILE
+    # rm -rf "$STORAGE_PATH/$f"
 done
 
-aws s3 cp "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX" "$S3_BUCKET_PATH"
-rm -rf "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
+aws s3 cp "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX" "$S3_BUCKET_PATH/" >> $LOG_FILE
+# rm -rf "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
 
 # Find maximum number - aws s3 ls s3://up-data/db-dumps/ | grep -i "ch_common_order-" | grep -v NULL | awk '{print $4}' | cut -d'-' -f 2 | sort -n | sed -n '$s/^//p'

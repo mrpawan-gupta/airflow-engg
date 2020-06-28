@@ -2,8 +2,8 @@ export PROJECT_ROOT="/Users/tohidur/work/up/taskflow"
 export PYTHONPATH="${PYTHONPATH}:${PROJECT_ROOT}"
 
 export AF_MYSQL_HOST="localhost"
-export AF_MYSQL_USER="airflow"
-export AF_MYSQL_PASS="airflow"
+export AF_MYSQL_USER="root"
+export AF_MYSQL_PASS="Up123pU"
 export AF_MYSQL_PORT="3306"
 export AF_MYSQL_DB="airflow"
 
