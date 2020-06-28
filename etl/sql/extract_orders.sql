@@ -76,7 +76,6 @@ SELECT
     ) AS food_ready_at,
     COALESCE(co.fulfillment_mode, "") AS fulfillment_mode,
     co.id,
-    COALESCE(co.instructions, "") AS instructions,
     COALESCE(co.item_level_total_charges, "") AS item_level_total_charges,
     COALESCE(co.item_level_total_taxes, "") AS item_level_total_taxes,
     COALESCE(co.item_total_tax, "") AS item_total_tax,

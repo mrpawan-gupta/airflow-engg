@@ -26,7 +26,6 @@ CREATE TABLE IF NOT EXISTS default.orders_log(
     food_ready_at                       Nullable(DateTime),
     fulfillment_mode                    Nullable(String),
     id                                  UInt64,
-    instructions                        Nullable(String),
     item_level_total_charges            Nullable(Float64),
     item_level_total_taxes              Nullable(Float64),
     item_total_tax                      Nullable(Float64),

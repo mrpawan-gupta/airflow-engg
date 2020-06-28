@@ -35,7 +35,7 @@ for FILENAME in `cat $DATA_FILES`; do
             --input_format_tsv_empty_as_default=1 \
             --max_insert_block_size=1024 \
             --host=0.0.0.0 \
-            --password=$CH_PASS \
+            --password="$CH_PASS" \
             --query="$LOG_QUERY"
 
     echo "Done processing $FILENAME"
@@ -43,5 +43,5 @@ done
 
 echo "Ingesting to main table"
 clickhouse-client --max_insert_block_size=1024 \
-    --host=0.0.0.0 --password=$CH_PASS \
+    --host=0.0.0.0 --password="$CH_PASS" \
     --query="$INGEST_QUERY"

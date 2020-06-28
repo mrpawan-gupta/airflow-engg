@@ -13,7 +13,7 @@ AS SELECT
     delivery_address, delivery_address_ref_id, delivery_charge,
     delivery_date, discount, dispatched_at, driver_assigned_at,
     driver_reached_shop_at, expired_at, food_ready_at,
-    fulfillment_mode, id, instructions, item_level_total_charges,
+    fulfillment_mode, id, item_level_total_charges,
     item_level_total_taxes, item_total_tax, merchant_ref_id,
     modified_at, modified_from, order_channel, order_level_total_charges,
     order_level_total_taxes, order_state, order_subtotal, order_total,
