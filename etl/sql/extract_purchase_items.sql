@@ -12,6 +12,6 @@ SELECT
     (SELECT biz_location_id FROM common_pospurchase WHERE id=s.`pospurchase_id` LIMIT 1) AS biz_location_id
 FROM common_purchasesku s
 WHERE s.pospurchase_id IS NOT NULL
-%(filters)s
+{filters}
 ORDER BY s.id
-%(limit)s
+{limit}

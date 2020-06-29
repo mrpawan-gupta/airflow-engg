@@ -42,6 +42,6 @@ LEFT JOIN common_bizitem bi
 LEFT JOIN common_bizitemcategory bic
     ON bic.id = bi.item_discrete_category_id
 WHERE o.biz_id IS NOT NULL
-%(filters)s
+{filters}
 ORDER BY oi.id
-%(limit)s
+{limit}

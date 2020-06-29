@@ -25,6 +25,6 @@ SELECT
 FROM common_bizlocation bl
 LEFT JOIN common_biz as b on b.biz_id = bl.biz_id
 WHERE bl.biz_id IS NOT NULL
-%(filters)s
+{filters}
 ORDER BY bl.biz_location_id
-%(limit)s
+{limit}

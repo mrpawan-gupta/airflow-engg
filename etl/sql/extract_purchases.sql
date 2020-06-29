@@ -21,6 +21,6 @@ FROM common_pospurchase p
 LEFT JOIN common_bizlocation l
     ON p.biz_location_id = l.biz_location_id
 WHERE p.biz_id IS NOT NULL
-%(filters)s
+{filters}
 ORDER BY p.id
-%(limit)s
+{limit}

@@ -39,7 +39,7 @@ FROM common_userbiz ub
 JOIN common_userbizprofile ubp on ub.id = ubp.userbiz_id
 JOIN auth_user au on ub.user_id = au.id
 WHERE ub.biz_id IS NOT NULL
-%(filters)s
+{filters}
 GROUP BY ub.id
 ORDER BY ub.id
-%(limit)s
+{limit}

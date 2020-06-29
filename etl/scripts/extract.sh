@@ -73,8 +73,8 @@ do
     echo "Max ID - $MAX_ID" >> $LOG_FILE
 
     for j in `seq 1 $SEQ_COUNT`; do
-        SQL=$(sed -e "s/\%(filters)s/AND $ID_FIELD > $MAX_ID/g" \
-                  -e "s/\%(limit)s/LIMIT $LIMIT/g" \
+        SQL=$(sed -e "s/\{filters}/AND $ID_FIELD > $MAX_ID/g" \
+                  -e "s/\{limit}/LIMIT $LIMIT/g" \
                   <<< $(cat "$PROJECT_ROOT/etl/sql/extract_$(echo $TYPE).sql"))
 
         mysql -N -u $MYSQL_R_USER -h $MYSQL_R_HOST --password=$MYSQL_R_PASS $MYSQL_R_DB -e "$SQL" \

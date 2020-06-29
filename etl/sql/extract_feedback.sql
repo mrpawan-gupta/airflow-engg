@@ -14,6 +14,6 @@ FROM common_feedbackv2 f
 LEFT JOIN common_userbiz ub
     ON (f.user_id = ub.user_id AND f.biz_id = ub.biz_id)
 WHERE f.biz_id IS NOT NULL
-%(filters)s
+{filters}
 ORDER BY f.id
-%(limit)s
+{limit}

@@ -16,6 +16,6 @@ FROM common_externalsystemrequestlog esl
 LEFT JOIN common_partnerbiz ptnrb ON esl.biz_id=ptnrb.biz_id
 LEFT JOIN common_partner ptnr ON ptnrb.partner_id=ptnr.id
 WHERE esl.biz_id IS NOT NULL
-%(filters)s
+{filters}
 ORDER BY esl.id
-%(limit)s
+{limit}
