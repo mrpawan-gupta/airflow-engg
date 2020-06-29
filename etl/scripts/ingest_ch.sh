@@ -16,9 +16,14 @@ fi
 
 DATA_FILES="$TYPE$DATA_FILES_SUFFIX"
 DDL_QUERY=$(cat "$CH_SERVER_STORAGE/$(echo $TYPE)_log.sql")
-LOG_QUERY="INSERT INTO default.$(echo $TYPE)_log FORMAT TSV"
+if [[ "$TYPE" = ext_rqst_log ]]; then
+    LOG_QUERY="INSERT INTO default.externalsystemrequestlog_log FORMAT TSV"
+else
+    LOG_QUERY="INSERT INTO default.$(echo $TYPE)_log FORMAT TSV"
+fi
 INGEST_QUERY=$(cat "$CH_SERVER_STORAGE/$TYPE.sql")
 
+cd $CH_SERVER_STORAGE
 aws s3 cp "$S3_BUCKET_PATH/$DATA_FILES" ./
 clickhouse-client --host=0.0.0.0 --password="$CH_PASS" --query="$DDL_QUERY"
 

@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS default.feedback_log(
   id                    UInt64,
   rating                Nullable(UInt8),
   comments              Nullable(String),
-  created               Nullable(DateTime),
+  created               DateTime,
   object_id             Nullable(UInt64),
   biz_id                UInt64,
   content_type_id       Nullable(UInt64),

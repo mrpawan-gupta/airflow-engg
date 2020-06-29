@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS default.purchase_items_log (
   user_id               Nullable(UInt64),
   item_quantity         Nullable(Float64),
   line_total            Nullable(Float64),
-  created               Nullable(DateTime),
+  created               DateTime,
   reward_url            Nullable(String),
   sku_id                Nullable(UInt64),
   pospurchase_id        Nullable(UInt64),

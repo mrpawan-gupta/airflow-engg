@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS default.biz_locations(
+CREATE TABLE IF NOT EXISTS default.biz_locations_log(
   id                                UInt64,
   merchant_ref_id                   Nullable(String),
   biz_name                          Nullable(String),
@@ -14,9 +14,9 @@ CREATE TABLE IF NOT EXISTS default.biz_locations(
   payment_gateway                   Nullable(String),
   primary_contact_phone             Nullable(String),
   primary_contact_email             Nullable(String),
-  biz_id                            Nullable(UInt64),
+  biz_id                            UInt64,
   is_active                         Nullable(UInt8),
-  created                           Nullable(DateTime),
+  created                           DateTime,
   sort_order                        Nullable(Float64),
   min_order_total                   Nullable(Float64),
   min_order_delivery_time           Nullable(Float64),

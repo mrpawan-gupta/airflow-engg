@@ -10,7 +10,7 @@ class MySQLToClickHouseOperator(BaseOperator):
 
     def __init__(self,
                  mysql_conn_id,
-                 mysql_query,
+                 sql,
                  clickhouse_conn_id,
                  clickhouse_table,
                  *args, **kwargs):
@@ -18,7 +18,7 @@ class MySQLToClickHouseOperator(BaseOperator):
         super().__init__(*args, **kwargs)
 
         self.mysql_conn_id = mysql_conn_id
-        self.mysql_query = mysql_query
+        self.sql = sql
         self.clickhouse_conn_id = clickhouse_conn_id
         self.clickhouse_table = clickhouse_table
 

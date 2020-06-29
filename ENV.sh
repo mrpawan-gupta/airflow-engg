@@ -18,8 +18,12 @@ export DATA_FILES_SUFFIX="-data-files.txt"
 
 export CH_SERVER_STORAGE="/mnt/ebs_gp2_2/etl"
 export CH_SERVER_IP="54.169.103.206"
+
+export CH_PASS="localhost"
+export CH_USER="default"
 export CH_PASS="Up123pU"
 
 export AIRFLOW_HOME="$PROJECT_ROOT"
 export AIRFLOW__CORE__FERNET_KEY="dummy-fernet-key"
 export AIRFLOW__CORE__SQL_ALCHEMY_CONN="mysql://$AF_MYSQL_USER:$AF_MYSQL_PASS@$AF_MYSQL_HOST:$AF_MYSQL_PORT/$AF_MYSQL_DB"
+export AIRFLOW_CONN_MY_PROD_DATABASE="clickhouse://$CH_USER:$CH_PASS@$CH_SERVER_IP:8153/default"

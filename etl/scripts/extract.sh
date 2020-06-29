@@ -26,15 +26,30 @@ elif [[ $TYPE = orders ]]; then
 elif [[ $TYPE = order_items ]]; then
     TABLE="common_orderitem AS oi"
     ID_FIELD="oi.id"
+elif [[ $TYPE = ext_rqst_log ]]; then
+    TABLE="common_externalsystemrequestlog AS esl"
+    ID_FIELD="esl.id"
+elif [[ $TYPE = purchases ]]; then
+    TABLE="common_pospurchase AS p"
+    ID_FIELD="p.id"
+elif [[ $TYPE = purchase_items ]]; then
+    TABLE="common_purchasesku AS s"
+    ID_FIELD="s.id"
+elif [[ $TYPE = biz_locations ]]; then
+    TABLE="common_bizlocation AS bl"
+    ID_FIELD="bl.biz_location_id"
+elif [[ $TYPE = feedback ]]; then
+    TABLE="common_feedbackv2 AS f"
+    ID_FIELD="f.id"
 fi
 
 LOG_FILE="/opt/urbanpiper/logs/extract-$TYPE-$(date '+%Y-%m-%d').log"
 
 TOTAL_MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
-                -e "select max(id) from $TABLE"`
+                -e "select max($ID_FIELD) from $TABLE"`
 
 MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
-                -e "select min(id) from $TABLE"`
+                -e "select min($ID_FIELD) from $TABLE"`
 
 LIMIT=30000
 ENTRY_PER_FILE=10000000
@@ -42,7 +57,7 @@ SEQ_COUNT=$(($ENTRY_PER_FILE / $LIMIT))
 
 METADATA_FILE="$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
 
-echo "Extract Order data" >> $LOG_FILE
+echo "Extract $TYPE data" >> $LOG_FILE
 echo "================================" >> $LOG_FILE
 
 echo "TOTAL_MAX_ID - $TOTAL_MAX_ID" >> $LOG_FILE
@@ -67,7 +82,7 @@ do
 
         OLD_MAX_ID=$MAX_ID
         MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
-                    -e "SELECT MAX(id)\
+                    -e "SELECT MAX($ID_FIELD)\
                         FROM (\
                             SELECT * FROM $TABLE\
                             WHERE $ID_FIELD > $MAX_ID\

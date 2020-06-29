@@ -1,6 +1,5 @@
 SELECT
     oi.id,
-    COALESCE(oi.order_id, "") AS oder_id,
     COALESCE(oi.biz_item_id, "") AS biz_item_id,
     COALESCE(bi.merchant_ref_id, "") AS merchant_ref_id,
     COALESCE(oi.item_quantity, "") AS item_quantity,
@@ -12,7 +11,6 @@ SELECT
     COALESCE(oi.item_weight, "") AS item_weight,
     COALESCE(oi.total_charge, "") AS total_charge,
     COALESCE(oi.total_tax, "") AS total_tax,
-    COALESCE(CONVERT_TZ(o.created, "America/Los_Angeles", "UTC"), "") AS created,
     COALESCE(o.biz_id, "") AS biz_id,
     COALESCE(ub.id, "") AS userbiz_id,
     COALESCE(o.order_state, "") AS order_state,
@@ -27,7 +25,9 @@ SELECT
     COALESCE(CONVERT_TZ(o.delivery_date, "America/Los_Angeles", "UTC"), "") AS delivery_date,
     COALESCE(o.payment_mode, "") AS payment_mode,
     COALESCE(o.fulfillment_mode, "") AS fulfillment_mode,
-    COALESCE(o.coupon_text, "") AS coupon_text
+    COALESCE(o.coupon_text, "") AS coupon_text,
+    COALESCE(CONVERT_TZ(o.created, "America/Los_Angeles", "UTC"), "") AS created,
+    COALESCE(oi.order_id, "") AS order_id
 FROM common_orderitem oi
 LEFT JOIN common_order o
     ON oi.order_id = o.id

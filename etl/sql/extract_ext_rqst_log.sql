@@ -18,4 +18,4 @@ LEFT JOIN common_partner ptnr ON ptnrb.partner_id=ptnr.id
 WHERE esl.biz_id IS NOT NULL
 %(filters)s
 ORDER BY esl.id
-%(limits)s
+%(limit)s

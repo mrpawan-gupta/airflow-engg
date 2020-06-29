@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS default.purchases_log (
     userbiz_id                  Nullable(UInt64),
     facilitator_id              Nullable(UInt64),
     amount                      Nullable(Float64),
-    created                     Nullable(DateTime),
+    created                     DateTime,
     pos_mc_id                   Nullable(String),
     pos_operator_uname          Nullable(String),
     bill_dump                   Nullable(String),
