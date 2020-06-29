@@ -4,7 +4,7 @@ import airflow
 from airflow.models import Variable
 
 from common.operators.mysql_to_s3 import MySQLToS3Operator
-from common.constants import CONN_MYSQL_PROD, CONN_S3, EXTRACT_USERS
+from common.constants import MYSQL_CONN_ID, S3_CONN_ID, ETL_TYPE_USERS
 
 
 args = {
@@ -28,7 +28,7 @@ dag = airflow.DAG(
 
 mysql_to_s3 = MySQLToS3Operator(
     task_id='users_mysql_to_s3',
-    mysql_conn_id=CONN_MYSQL_PROD,
-    sql=EXTRACT_USERS,
+    mysql_conn_id=MYSQL_CONN_ID,
+    sql=f"extract_{ETL_TYPE_USERS}.sql",
     dag=dag
 )

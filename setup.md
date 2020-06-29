@@ -133,5 +133,8 @@ print(fernet_key.decode())
     exit()
     ```
  
- - Configure SSH Access of CH server from Airflow server
+- Configure SSH Access of CH server from Airflow server
     - Don't forget open 22 port for Airflow server in AWS security group
+
+- Add this on sudo crontab to clear system journal in both clickhouse and airflow server
+    - @daily sudo journalctl --vacuum-files=4

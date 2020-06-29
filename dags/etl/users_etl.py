@@ -3,7 +3,7 @@ from datetime import timedelta
 import airflow
 from airflow.models import Variable
 
-from common.operators.mysql_to_s3 import MySQLToClickHouseOperator
+from common.operators.mysql_to_ch import MySQLToClickHouseOperator
 from common.constants import (
     MYSQL_CONN_ID, ETL_TYPE_USERS, CH_TABLE_USERS,
     CH_CONN_ID
