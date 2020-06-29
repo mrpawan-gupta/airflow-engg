@@ -9,6 +9,7 @@ from common.constants import (
     CH_CONN_ID, ETL_BATCH_SIZE, VAR_ETL_SQL_PATH,
     VAR_LAST_ETL_TIME
 )
+from common.utils import get_ch_last_etl_time_from_table as get_last_etl_time
 
 
 args = {
@@ -20,7 +21,7 @@ args = {
 }
 
 template_search_path = Variable.get(VAR_ETL_SQL_PATH)
-last_etl_time = Variable.get(VAR_LAST_ETL_TIME)
+last_etl_time = Variable.get(VAR_LAST_ETL_TIME, defaultValue=get_last_etl_time(f"SELECT MAX(updated) FROM {CH_TABLE_USERS}")
 
 dag = airflow.DAG(
     'users_etl',
@@ -34,6 +35,8 @@ config = {
     ETL_TYPE_USERS: {
         "filters": f"AND ub.updated >= %(last_etl_time)s AND ub.id > %(ub_id)s",
         "batch_rotate_field": "ub_id",
+        "ch_table": CH_TABLE_USERS,
+        "last_etl_time": last_etl_time or get_last_etl_time(f"SELECT MAX(updated) FROM {CH_TABLE_USERS}")
     }
 }
 
