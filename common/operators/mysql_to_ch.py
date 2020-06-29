@@ -26,10 +26,10 @@ class MySQLToClickHouseOperator(BaseOperator):
         mysql_hook = MySqlHook(self.mysql_conn_id)
         ch_hook = ClickHouseHook(self.clickhouse_conn_id)
 
-        records = mysql_hook.get_records(self.mysql_query)
+        records = mysql_hook.get_records(self.sql)
 
         print(context)
         print(self.mysql_conn_id)
-        print(self.mysql_query)
+        print(self.sql)
         print(self.clickhouse_conn_id)
         print(self.clickhouse_table)
