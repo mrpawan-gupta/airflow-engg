@@ -104,7 +104,7 @@ class MySQLToClickHouseOperator(BaseOperator):
             else:
                 break
 
-            if len(records) < (self.batch_size * 2):
+            if len(records) < (self.batch_size * 2 if self.for_update else self.batch_size):
                 break
 
     def execute(self, context):

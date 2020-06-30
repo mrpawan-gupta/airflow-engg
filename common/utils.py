@@ -5,9 +5,11 @@ from airflow.hooks.clickhouse_hook import ClickHouseHook
 from common.constants import CH_CONN_ID
 
 
-def get_timestamp_from_ch(query):
+def get_timestamp_from_ch(query, parameters=None):
+    parameters = parameters or {}
+
     ch_hook = ClickHouseHook(CH_CONN_ID)
-    records = ch_hook.get_records(query)
+    records = ch_hook.get_records(query, parameters=parameters)
 
     val = records[0][0]
     if int(val.strftime("%S")) == 0:

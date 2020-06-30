@@ -28,7 +28,8 @@ etl_configs = {
         "update_filters": f"AND ub.updated >= %(last_etl_time)s",
         "ch_table": CH_TABLE_USERS,
         "last_created_time_query": f"SELECT MAX(created) FROM {CH_TABLE_USERS}",
-        "last_updated_time_query": f"SELECT MAX(updated) FROM {CH_TABLE_USERS}",
+        "last_updated_time_query": f"SELECT MAX(updated) FROM {CH_TABLE_USERS} "
+                                   f"WHERE created < %(last_created_time)s",
         "batch_rotate_field": "ub.id",
         "batch_rotate_param": "ub_id",
         "mutable": True
@@ -37,6 +38,10 @@ etl_configs = {
 
 for etl_type, etl_info in etl_configs.items():
     dag_name = f'{etl_type}_etl'
+    last_created_time = get_timestamp_from_ch(etl_info["last_created_time_query"])
+    last_updated_time = get_timestamp_from_ch(etl_info["last_updated_time_query"],
+                                              parameters={"last_created_time": last_created_time})
+
     dag = airflow.DAG(
         dag_name,
         schedule_interval=timedelta(minutes=10),
@@ -53,7 +58,7 @@ for etl_type, etl_info in etl_configs.items():
         clickhouse_table=CH_TABLE_USERS,
         filters=etl_info["create_filters"],
         limit=f"LIMIT {ETL_BATCH_SIZE}",
-        parameters={"last_etl_time": get_timestamp_from_ch(etl_info["last_created_time_query"])},
+        parameters={"last_etl_time": get_timestamp_from_ch()},
         batch_rotate_field=etl_info["batch_rotate_field"],
         batch_rotate_param=etl_info["batch_rotate_param"],
         batch_size=ETL_BATCH_SIZE,
