@@ -10,6 +10,8 @@ Type=simple
 ExecStart=/opt/urbanpiper/taskflow/bin/worker.sh
 Restart=on-failure
 RestartSec=10s
+StandardOutput=file:/opt/urbanpiper/logs/airflow_worker.log
+StandardError=file:/opt/urbanpiper/logs/airflow_worker_err.log
 
 [Install]
 WantedBy=multi-user.target

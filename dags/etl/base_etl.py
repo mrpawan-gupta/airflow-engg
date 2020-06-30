@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 import airflow
 from airflow.models import Variable
 
@@ -22,18 +20,19 @@ default_args = {
 template_search_path = Variable.get(VAR_ETL_SQL_PATH)
 
 
-def create_dag(dag_name, etl_type, etl_info):
-    last_created_time = get_timestamp_from_ch(etl_info["last_created_time_query"])
-    last_updated_time = get_timestamp_from_ch(etl_info["last_updated_time_query"],
-                                              parameters={"last_created_time": last_created_time})
+def create_dag_tasks(dag, etl_type, etl_info):
+    create_parameters = {}
+    update_parameters = {}
 
-    dag = airflow.DAG(
-        dag_name,
-        schedule_interval=timedelta(minutes=10),
-        dagrun_timeout=timedelta(minutes=15),
-        template_searchpath=template_search_path,
-        default_args=default_args,
-    )
+    if "last_created_time_query" in etl_info:
+        last_created_time = get_timestamp_from_ch(etl_info["last_created_time_query"])
+        create_parameters["last_created_etl_time"] = last_created_time
+        update_parameters["last_created_etl_time"] = last_created_time
+
+    if "last_updated_time_query" in etl_info:
+        last_updated_time = get_timestamp_from_ch(etl_info["last_updated_time_query"],
+                                                  parameters={"last_created_time": last_created_time})
+        update_parameters["last_updated_etl_time"] = last_updated_time
 
     create_mysql_to_ch = MySQLToClickHouseOperator(
         task_id=f'{etl_type}_create_mysql_to_ch',
@@ -43,9 +42,7 @@ def create_dag(dag_name, etl_type, etl_info):
         clickhouse_table=CH_TABLE_USERS,
         filters=etl_info["create_filters"],
         limit=f"LIMIT {ETL_BATCH_SIZE}",
-        parameters={
-            "last_created_etl_time": last_created_time
-        },
+        parameters=create_parameters,
         batch_rotate_field=etl_info["batch_rotate_field"],
         batch_rotate_param=etl_info["batch_rotate_param"],
         batch_size=ETL_BATCH_SIZE,
@@ -64,10 +61,7 @@ def create_dag(dag_name, etl_type, etl_info):
             clickhouse_table=CH_TABLE_USERS,
             filters=etl_info["update_filters"],
             limit=f"LIMIT {ETL_BATCH_SIZE}",
-            parameters={
-                "last_created_etl_time": last_created_time,
-                "last_updated_etl_time": last_updated_time
-            },
+            parameters=update_parameters,
             batch_rotate_field=etl_info["batch_rotate_field"],
             batch_rotate_param=etl_info["batch_rotate_param"],
             batch_size=ETL_BATCH_SIZE,
@@ -77,5 +71,3 @@ def create_dag(dag_name, etl_type, etl_info):
         )
 
         create_mysql_to_ch >> update_mysql_to_ch
-
-    return dag

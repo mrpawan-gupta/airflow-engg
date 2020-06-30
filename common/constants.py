@@ -1,24 +1,34 @@
-DAG_DEFAULT_ARGS = {
-    "depends_on_past": False,
-    "email": ["tohidur@urbanpiper.com"],
-}
-
 # Connection ids
-MYSQL_CONN_ID = "mysql_default"
-SSH_CH_SERVER_CONN_ID = "ssh_ch_server_conn"
-S3_CONN_ID = "s3_conn"
 CH_CONN_ID = "ch_default"
+MYSQL_CONN_ID = "mysql_default"
+S3_CONN_ID = "s3_conn"
+SSH_CH_SERVER_CONN_ID = "ssh_ch_server_conn"
 
 
-# ETL TYPES
-ETL_TYPE_USERS = "users"
-ETL_TYPE_ORDERS = "orders"
+# VARIABLES
+VAR_ETL_SQL_PATH = "etl_sql_path"
 
+
+# ETL
 ETL_BATCH_SIZE = 2000
 
-# CLICKHOUSE_TABLES
-CH_TABLE_USERS = 'default.users'
-CH_TABLE_ORDERS = 'default.orders'
+# ETL TYPES
+ETL_TYPE_BIZ_LOCATIONS = "biz_locations"
+ETL_TYPE_EXT_RQST_LOG = "ext_rqst_log"
+ETL_TYPE_FEEDBACK = "feedback"
+ETL_TYPE_ORDER_ITEMS = "order_items"
+ETL_TYPE_ORDERS = "orders"
+ETL_TYPE_PURCHASES = "purchases"
+ETL_TYPE_PURCHASE_ITEMS = "purchase_items"
+ETL_TYPE_USERS = "users"
 
-# Variables
-VAR_ETL_SQL_PATH = "etl_sql_path"
+
+# CLICK HOUSE
+CH_TABLE_BIZ_LOCATIONS = 'default.biz_locations'
+CH_TABLE_EXT_RQST_LOG = 'default.externalsystemrequestlog'
+CH_TABLE_FEEDBACK = 'default.feedback'
+CH_TABLE_ORDER_ITEMS = 'default.order_items'
+CH_TABLE_ORDERS = 'default.orders'
+CH_TABLE_PURCHASES = 'default.purchases'
+CH_TABLE_PURCHASE_ITEMS = 'default.purchase_items'
+CH_TABLE_USERS = 'default.users'

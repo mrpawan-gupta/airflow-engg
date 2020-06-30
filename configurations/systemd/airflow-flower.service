@@ -10,6 +10,8 @@ Type=simple
 ExecStart=/opt/urbanpiper/taskflow/bin/flower.sh
 Restart=on-failure
 RestartSec=5s
+StandardOutput=file:/opt/urbanpiper/logs/airflow_flower.log
+StandardError=file:/opt/urbanpiper/logs/airflow_flower_err.log
 
 [Install]
 WantedBy=multi-user.target

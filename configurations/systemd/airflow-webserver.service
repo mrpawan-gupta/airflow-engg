@@ -11,6 +11,8 @@ ExecStart=/opt/urbanpiper/taskflow/bin/webserver.sh
 Restart=on-failure
 RestartSec=5s
 PrivateTmp=true
+StandardOutput=file:/opt/urbanpiper/logs/airflow_webserver.log
+StandardError=file:/opt/urbanpiper/logs/airflow_webserver_err.log
 
 [Install]
 WantedBy=multi-user.target

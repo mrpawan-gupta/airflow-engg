@@ -1,11 +1,15 @@
-from .base_etl import create_dag
+from datetime import timedelta
+
+import airflow
+
+from dags.etl.base_etl import default_args, create_dag_tasks, template_search_path
 from common.constants import ETL_TYPE_ORDERS, CH_TABLE_ORDERS
 
 
 etl_info = {
-    "create_filters": f"AND ub.created >= %(last_created_etl_time)s",
-    "update_filters": f"AND ub.updated > %(last_updated_etl_time)s "
-                      f"AND ub.created < %(last_created_etl_time)s",
+    "create_filters": f"AND co.created >= %(last_created_etl_time)s",
+    "update_filters": f"AND co.updated > %(last_updated_etl_time)s "
+                      f"AND co.created < %(last_created_etl_time)s",
     "ch_table": CH_TABLE_ORDERS,
     "last_created_time_query": f"SELECT MAX(created) FROM {CH_TABLE_ORDERS}",
     "last_updated_time_query": f"SELECT MAX(updated) FROM {CH_TABLE_ORDERS} "
@@ -15,4 +19,13 @@ etl_info = {
     "mutable": True
 }
 dag_name = f"{ETL_TYPE_ORDERS}_etl"
-dag = create_dag(dag_name, ETL_TYPE_ORDERS, etl_info)
+
+dag = airflow.DAG(
+    dag_name,
+    schedule_interval=timedelta(minutes=10),
+    dagrun_timeout=timedelta(minutes=15),
+    template_searchpath=template_search_path,
+    default_args=default_args,
+)
+
+create_dag_tasks(dag, ETL_TYPE_ORDERS, etl_info)
