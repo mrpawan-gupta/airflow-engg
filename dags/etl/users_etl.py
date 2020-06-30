@@ -24,8 +24,9 @@ template_search_path = Variable.get(VAR_ETL_SQL_PATH)
 
 etl_configs = {
     ETL_TYPE_USERS: {
-        "create_filters": f"AND ub.created >= %(last_etl_time)s",
-        "update_filters": f"AND ub.updated >= %(last_etl_time)s",
+        "create_filters": f"AND ub.created >= %(last_created_etl_time)s",
+        "update_filters": f"AND ub.updated > %(last_updated_etl_time)s "
+                          f"AND ub.created < %(last_created_etl_time)s",
         "ch_table": CH_TABLE_USERS,
         "last_created_time_query": f"SELECT MAX(created) FROM {CH_TABLE_USERS}",
         "last_updated_time_query": f"SELECT MAX(updated) FROM {CH_TABLE_USERS} "
@@ -58,7 +59,9 @@ for etl_type, etl_info in etl_configs.items():
         clickhouse_table=CH_TABLE_USERS,
         filters=etl_info["create_filters"],
         limit=f"LIMIT {ETL_BATCH_SIZE}",
-        parameters={"last_etl_time": get_timestamp_from_ch()},
+        parameters={
+            "last_created_etl_time": last_created_time
+        },
         batch_rotate_field=etl_info["batch_rotate_field"],
         batch_rotate_param=etl_info["batch_rotate_param"],
         batch_size=ETL_BATCH_SIZE,
@@ -77,7 +80,10 @@ for etl_type, etl_info in etl_configs.items():
             clickhouse_table=CH_TABLE_USERS,
             filters=etl_info["update_filters"],
             limit=f"LIMIT {ETL_BATCH_SIZE}",
-            parameters={"last_etl_time": get_timestamp_from_ch(etl_info["last_updated_time_query"])},
+            parameters={
+                "last_created_etl_time": last_created_time,
+                "last_updated_etl_time": last_updated_time
+            },
             batch_rotate_field=etl_info["batch_rotate_field"],
             batch_rotate_param=etl_info["batch_rotate_param"],
             batch_size=ETL_BATCH_SIZE,
