@@ -20,6 +20,7 @@ class MySQLToClickHouseOperator(BaseOperator):
                  batch_rotate_param=None,
                  batch_size=None,
                  mutable=False,
+                 for_update=False,
                  *args, **kwargs):
 
         super().__init__(*args, **kwargs)
@@ -35,6 +36,7 @@ class MySQLToClickHouseOperator(BaseOperator):
         self.batch_rotate_param = batch_rotate_param
         self.batch_size = batch_size
         self.mutable = mutable
+        self.for_update = for_update
 
     def get_cleaned_records(self, hook, max_id=None):
         sql = self.sql.format(filters=self.filters, limit=self.limit)
@@ -45,7 +47,7 @@ class MySQLToClickHouseOperator(BaseOperator):
                 raise ValueError("With batch_rotate_field, batch_rotate_param must be passed")
 
             if max_id is not None:
-                new_parameters.update({self.batch_rotate_field: max_id})
+                new_parameters.update({self.batch_rotate_param: max_id})
                 filters = f"{self.filters} AND {self.batch_rotate_field} > %({self.batch_rotate_param})s"
                 sql = self.sql.format(filters=filters, limit=self.limit)
 
@@ -61,9 +63,10 @@ class MySQLToClickHouseOperator(BaseOperator):
             cleaned_records = []
 
             for r in records:
-                neg_entry = [i for i in r]
-                neg_entry.insert(0, -1)
-                cleaned_records.append(neg_entry)
+                if self.for_update:
+                    neg_entry = [i for i in r]
+                    neg_entry.insert(0, -1)
+                    cleaned_records.append(neg_entry)
 
                 pos_entry = [i for i in r]
                 pos_entry.insert(0, 1)

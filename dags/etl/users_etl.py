@@ -58,6 +58,7 @@ for etl_type, etl_info in etl_configs.items():
         batch_rotate_param=etl_info["batch_rotate_param"],
         batch_size=ETL_BATCH_SIZE,
         mutable=etl_info.get("mutable", False),
+        for_update=False,
         dag=dag
     )
 
@@ -76,6 +77,7 @@ for etl_type, etl_info in etl_configs.items():
             batch_rotate_param=etl_info["batch_rotate_param"],
             batch_size=ETL_BATCH_SIZE,
             mutable=etl_info.get("mutable", False),
+            for_update=True,
             dag=dag
         )
 
