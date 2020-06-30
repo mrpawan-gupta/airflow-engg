@@ -14,7 +14,8 @@ default_args = {
     "depends_on_past": False,
     "start_date": airflow.utils.dates.days_ago(2),
     "provide_context": True,
-    "max_active_runs": 1
+    "max_active_runs": 1,
+    "catchup": False
 }
 
 template_search_path = Variable.get(VAR_ETL_SQL_PATH)

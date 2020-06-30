@@ -51,7 +51,7 @@ elif [[ $TYPE = feedback ]]; then
     ID_FIELD="f.id"
 fi
 
-LOG_FILE="/opt/urbanpiper/logs/extract-$TYPE-$(date '+%Y-%m-%d').log"
+LOG_FILE="/opt/urbanpiper/logs/extract/extract-$TYPE-$(date '+%Y-%m-%d').log"
 
 TOTAL_MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
                 -e "select max($ID_FIELD) from $TABLE"`

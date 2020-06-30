@@ -8,7 +8,8 @@ from common.constants import ETL_TYPE_EXT_RQST_LOG, CH_TABLE_EXT_RQST_LOG
 etl_info = {
     "create_filters": f"AND esl.created >= %(last_created_etl_time)s",
     "ch_table": CH_TABLE_EXT_RQST_LOG,
-    "last_created_time_query": f"SELECT MAX(created) FROM {CH_TABLE_EXT_RQST_LOG}",
+    "last_created_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
+                               f"FROM {CH_TABLE_EXT_RQST_LOG}",
     "batch_rotate_field": "esl.id",
     "batch_rotate_param": "esl_id",
     "mutable": False

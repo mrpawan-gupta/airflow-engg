@@ -1,6 +1,6 @@
 SELECT
     esl.id,
-    COALESCE(CONVERT_TZ(esl.created, "America/Los_Angeles", "UTC")) AS created,
+    COALESCE(CONVERT_TZ(esl.created, "America/Los_Angeles", "UTC"), "") AS created,
     COALESCE(esl.request_url, "") AS request_url,
     COALESCE(esl.request_body, "") AS request_body,
     COALESCE(esl.purpose, "") AS purpose,
@@ -9,7 +9,7 @@ SELECT
     COALESCE(esl.response_body, "") AS response_body,
     COALESCE(esl.biz_id, "") AS biz_id,
     COALESCE(esl.elapsed_time, "") AS elapsed_time,
-    COALESCE(CONVERT_TZ(ptnrb.golive_dt, "America/Los_Angeles", "UTC")) AS golive_dt,
+    COALESCE(CONVERT_TZ(ptnrb.golive_dt, "America/Los_Angeles", "UTC"), "") AS golive_dt,
     COALESCE(ptnr.name, "") AS partner_name,
     COALESCE(ptnr.id, "") AS partner_id
 FROM common_externalsystemrequestlog esl
