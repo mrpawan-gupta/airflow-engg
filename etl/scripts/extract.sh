@@ -18,27 +18,35 @@ if [[ ! $TYPE =~ ^(users|orders|order_items|biz_locations|ext_rqst_log|feedback|
 fi
 
 if [[ $TYPE = users ]]; then
+    ALIAS="ub"
     TABLE="common_userbiz AS ub"
     ID_FIELD="ub.id"
 elif [[ $TYPE = orders ]]; then
+    ALIAS="co"
     TABLE="common_order AS co"
     ID_FIELD="co.id"
 elif [[ $TYPE = order_items ]]; then
+    ALIAS="oi"
     TABLE="common_orderitem AS oi"
     ID_FIELD="oi.id"
 elif [[ $TYPE = ext_rqst_log ]]; then
+    ALIAS="esl"
     TABLE="common_externalsystemrequestlog AS esl"
     ID_FIELD="esl.id"
 elif [[ $TYPE = purchases ]]; then
+    ALIAS="p"
     TABLE="common_pospurchase AS p"
     ID_FIELD="p.id"
 elif [[ $TYPE = purchase_items ]]; then
+    ALIAS="s"
     TABLE="common_purchasesku AS s"
     ID_FIELD="s.id"
 elif [[ $TYPE = biz_locations ]]; then
+    ALIAS="bl"
     TABLE="common_bizlocation AS bl"
     ID_FIELD="bl.biz_location_id"
 elif [[ $TYPE = feedback ]]; then
+    ALIAS="f"
     TABLE="common_feedbackv2 AS f"
     ID_FIELD="f.id"
 fi
@@ -73,8 +81,8 @@ do
     echo "Max ID - $MAX_ID" >> $LOG_FILE
 
     for j in `seq 1 $SEQ_COUNT`; do
-        SQL=$(sed -e "s/\{filters}/AND $ID_FIELD > $MAX_ID/g" \
-                  -e "s/\{limit}/LIMIT $LIMIT/g" \
+        SQL=$(sed -e "s/{filters}/AND $ID_FIELD > $MAX_ID/g" \
+                  -e "s/{limit}/LIMIT $LIMIT/g" \
                   <<< $(cat "$PROJECT_ROOT/etl/sql/extract_$(echo $TYPE).sql"))
 
         mysql -N -u $MYSQL_R_USER -h $MYSQL_R_HOST --password=$MYSQL_R_PASS $MYSQL_R_DB -e "$SQL" \
@@ -88,7 +96,7 @@ do
                             WHERE $ID_FIELD > $MAX_ID\
                             ORDER BY $ID_FIELD \
                             LIMIT $LIMIT\
-                        ) as fs;"`
+                        ) as $ALIAS;"`
 
         FILENAME_MAX_ID=$MAX_ID
         if [[ $MAX_ID -eq NULL ]]; then
@@ -116,3 +124,4 @@ aws s3 cp "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX" "$S3_BUCKET_PATH/" >> $LOG_FIL
 # rm -rf "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
 
 # Find maximum number - aws s3 ls s3://up-data/db-dumps/ | grep -i "ch_common_order-" | grep -v NULL | awk '{print $4}' | cut -d'-' -f 2 | sort -n | sed -n '$s/^//p'
+# split gz in small chunk - gunzip -c users-0-4-10095940.tsv.gz | split -d -l 30000 - test.tsv.gz.part

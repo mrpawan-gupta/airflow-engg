@@ -12,11 +12,13 @@ CH_CONN_ID = "ch_default"
 
 # ETL TYPES
 ETL_TYPE_USERS = "users"
+ETL_TYPE_ORDERS = "orders"
 
 ETL_BATCH_SIZE = 2000
 
 # CLICKHOUSE_TABLES
 CH_TABLE_USERS = 'default.users'
+CH_TABLE_ORDERS = 'default.orders'
 
 # Variables
 VAR_ETL_SQL_PATH = "etl_sql_path"
