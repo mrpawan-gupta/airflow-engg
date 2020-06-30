@@ -20,4 +20,3 @@ CH_TABLE_USERS = 'default.users'
 
 # Variables
 VAR_ETL_SQL_PATH = "etl_sql_path"
-VAR_LAST_ETL_TIME = "last_etl_time"
