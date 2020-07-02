@@ -38,7 +38,7 @@ SELECT
 FROM common_userbiz ub
 LEFT JOIN common_userbizprofile ubp on ub.id = ubp.userbiz_id
 LEFT JOIN auth_user au on ub.user_id = au.id
-WHERE ub.biz_id IS NOT NULL
+WHERE ub.biz_id IS NOT NULL AND ub.user_id IS NOT NULL
 {filters}
 ORDER BY ub.id
 {limit}

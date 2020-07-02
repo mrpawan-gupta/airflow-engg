@@ -15,20 +15,20 @@ args = {
     "max_active_runs": 1
 }
 
-template_search_path = Variable.get("etl_sql_path")
+# template_search_path = Variable.get("etl_sql_path")
 
-dag = airflow.DAG(
-    'users_full_ingest',
-    schedule_interval=None,
-    dagrun_timeout=timedelta(minutes=15),
-    template_searchpath=template_search_path,
-    default_args=args,
-    max_active_runs=1
-)
-
-mysql_to_s3 = MySQLToS3Operator(
-    task_id='users_mysql_to_s3',
-    mysql_conn_id=MYSQL_CONN_ID,
-    sql=f"extract_{ETL_TYPE_USERS}.sql",
-    dag=dag
-)
+# dag = airflow.DAG(
+#     'users_full_ingest',
+#     schedule_interval=None,
+#     dagrun_timeout=timedelta(minutes=15),
+#     template_searchpath=template_search_path,
+#     default_args=args,
+#     max_active_runs=1
+# )
+#
+# mysql_to_s3 = MySQLToS3Operator(
+#     task_id='users_mysql_to_s3',
+#     mysql_conn_id=MYSQL_CONN_ID,
+#     sql=f"extract_{ETL_TYPE_USERS}.sql",
+#     dag=dag
+# )

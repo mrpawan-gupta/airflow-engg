@@ -8,8 +8,8 @@ SELECT
     COALESCE(s.reward_url, "") AS reward_url,
     COALESCE(s.sku_id, "") AS sku_id,
     COALESCE(s.pospurchase_id, "") AS pospurchase_id,
-    (SELECT userbiz_id FROM common_pospurchase WHERE id=s.`pospurchase_id` LIMIT 1) AS userbiz_id,
-    (SELECT biz_location_id FROM common_pospurchase WHERE id=s.`pospurchase_id` LIMIT 1) AS biz_location_id
+    COALESCE((SELECT userbiz_id FROM common_pospurchase WHERE id=s.`pospurchase_id` LIMIT 1), "") AS userbiz_id,
+    COALESCE((SELECT biz_location_id FROM common_pospurchase WHERE id=s.`pospurchase_id` LIMIT 1), "") AS biz_location_id
 FROM common_purchasesku s
 WHERE s.pospurchase_id IS NOT NULL
 {filters}

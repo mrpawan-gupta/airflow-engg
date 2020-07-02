@@ -7,15 +7,19 @@ from common.constants import ETL_TYPE_ORDERS, CH_TABLE_ORDERS
 
 
 etl_info = {
-    "create_filters": f"AND co.created > %(last_created_etl_time)s",
-    "update_filters": f"AND co.updated > %(last_updated_etl_time)s "
-                      f"AND co.created < %(last_created_etl_time)s",
+    "create_filters": f"AND co.created > %(last_etl_time)s",
+    "update_filters": f"""
+                        AND co.created <= %(last_etl_time)s
+                        AND co.id IN (
+                            SELECT DISTINCT(order_id) AS order_id
+                            FROM common_orderstatusupdate
+                            WHERE created >= %(last_etl_time)s
+                            ORDER BY order_id
+                        )
+                      """,
     "ch_table": CH_TABLE_ORDERS,
-    "last_created_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
-                               f"FROM {CH_TABLE_ORDERS}",
-    "last_updated_time_query": f"SELECT toDateTime(MAX(updated), 'America/Los_Angeles') "
-                               f"FROM {CH_TABLE_ORDERS} "
-                               f"WHERE created < %(last_created_time)s",
+    "last_etl_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
+                           f"FROM {CH_TABLE_ORDERS}",
     "batch_rotate_field": "co.id",
     "batch_rotate_param": "co_id",
     "mutable": True

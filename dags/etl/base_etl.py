@@ -22,18 +22,9 @@ template_search_path = Variable.get(VAR_ETL_SQL_PATH)
 
 
 def create_dag_tasks(dag, etl_type, etl_info):
-    create_parameters = {}
-    update_parameters = {}
-
-    if "last_created_time_query" in etl_info:
-        last_created_time = get_timestamp_from_ch(etl_info["last_created_time_query"])
-        create_parameters["last_created_etl_time"] = last_created_time
-        update_parameters["last_created_etl_time"] = last_created_time
-
-    if "last_updated_time_query" in etl_info:
-        last_updated_time = get_timestamp_from_ch(etl_info["last_updated_time_query"],
-                                                  parameters={"last_created_time": last_created_time})
-        update_parameters["last_updated_etl_time"] = last_updated_time
+    parameters = {}
+    last_created_time = get_timestamp_from_ch(etl_info["last_etl_time_query"])
+    parameters["last_etl_time"] = last_created_time
 
     create_mysql_to_ch = MySQLToClickHouseOperator(
         task_id=f'{etl_type}_create_mysql_to_ch',
@@ -43,7 +34,7 @@ def create_dag_tasks(dag, etl_type, etl_info):
         clickhouse_table=etl_info['ch_table'],
         filters=etl_info["create_filters"],
         limit=f"LIMIT {ETL_BATCH_SIZE}",
-        parameters=create_parameters,
+        parameters=parameters,
         batch_rotate_field=etl_info["batch_rotate_field"],
         batch_rotate_param=etl_info["batch_rotate_param"],
         batch_size=ETL_BATCH_SIZE,
@@ -52,7 +43,7 @@ def create_dag_tasks(dag, etl_type, etl_info):
         dag=dag
     )
 
-    if etl_info.get("mutable", False):
+    if etl_info.get("mutable", False) and etl_info.get("allow_update", True):
 
         update_mysql_to_ch = MySQLToClickHouseOperator(
             task_id=f'{etl_type}_update_mysql_to_ch',
@@ -62,7 +53,7 @@ def create_dag_tasks(dag, etl_type, etl_info):
             clickhouse_table=etl_info['ch_table'],
             filters=etl_info["update_filters"],
             limit=f"LIMIT {ETL_BATCH_SIZE}",
-            parameters=update_parameters,
+            parameters=parameters,
             batch_rotate_field=etl_info["batch_rotate_field"],
             batch_rotate_param=etl_info["batch_rotate_param"],
             batch_size=ETL_BATCH_SIZE,
