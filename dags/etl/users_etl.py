@@ -7,14 +7,14 @@ from common.constants import ETL_TYPE_USERS, CH_TABLE_USERS
 
 etl_info = {
     "create_filters": f"AND ub.created > %(last_etl_time)s",
-    "update_filters": f"""AND ub.id IN ("
+    "update_filters": f"""AND ub.id IN (
                             SELECT DISTINCT(id) AS id
                             FROM (SELECT id FROM common_userbiz
                                   WHERE updated >= %(last_etl_time)s AND created <= %(last_etl_time)s
                                   UNION
-                                  SELECT userbiz_id AS id FROM common_userbizprofile"
-                                  WHERE updated >= %(last_etl_time)s AND created <= %(last_etl_time)s"
-                            ) AS fs ORDER BY fs.id")
+                                  SELECT userbiz_id AS id FROM common_userbizprofile
+                                  WHERE updated >= %(last_etl_time)s AND created <= %(last_etl_time)s
+                            ) AS fs ORDER BY fs.id)
                       """,
     "ch_table": CH_TABLE_USERS,
     "last_etl_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
