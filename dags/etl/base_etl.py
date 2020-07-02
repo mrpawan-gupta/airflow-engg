@@ -3,7 +3,7 @@ from airflow.models import Variable
 
 from common.operators.mysql_to_ch import MySQLToClickHouseOperator
 from common.constants import (
-    MYSQL_CONN_ID, CH_TABLE_USERS, CH_CONN_ID, ETL_BATCH_SIZE,
+    MYSQL_CONN_ID, CH_CONN_ID, ETL_BATCH_SIZE,
     VAR_ETL_SQL_PATH,
 )
 from common.utils import get_timestamp_from_ch
@@ -40,7 +40,7 @@ def create_dag_tasks(dag, etl_type, etl_info):
         mysql_conn_id=MYSQL_CONN_ID,
         sql=f"extract_{etl_type}.sql",
         clickhouse_conn_id=CH_CONN_ID,
-        clickhouse_table=CH_TABLE_USERS,
+        clickhouse_table=etl_info['ch_table'],
         filters=etl_info["create_filters"],
         limit=f"LIMIT {ETL_BATCH_SIZE}",
         parameters=create_parameters,
@@ -59,7 +59,7 @@ def create_dag_tasks(dag, etl_type, etl_info):
             mysql_conn_id=MYSQL_CONN_ID,
             sql=f"extract_{etl_type}.sql",
             clickhouse_conn_id=CH_CONN_ID,
-            clickhouse_table=CH_TABLE_USERS,
+            clickhouse_table=etl_info['ch_table'],
             filters=etl_info["update_filters"],
             limit=f"LIMIT {ETL_BATCH_SIZE}",
             parameters=update_parameters,

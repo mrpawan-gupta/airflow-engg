@@ -10,7 +10,7 @@ VAR_ETL_SQL_PATH = "etl_sql_path"
 
 
 # ETL
-ETL_BATCH_SIZE = 2000
+ETL_BATCH_SIZE = 1000
 
 # ETL TYPES
 ETL_TYPE_BIZ_LOCATIONS = "biz_locations"

@@ -82,10 +82,14 @@ class MySQLToClickHouseOperator(BaseOperator):
 
         count = 0
         for rec in records:
-            row = str(tuple([str(entry).replace("'", "").replace('"', '') for entry in rec]))
+            row = str(tuple([str(entry).replace("'", '"') for entry in rec]))
+
             if count > 0:
-                row = f", {row}"
+                row = f" {row}"
+
             result += row
+
+            count += 1
 
         return result
 
@@ -99,8 +103,9 @@ class MySQLToClickHouseOperator(BaseOperator):
 
             if records_len > 0:
                 insert_values = self.stringify_insert_values(records)
-                query = f"INSERT INTO default.users VALUES {insert_values}"
+                query = f"INSERT INTO {self.clickhouse_table} VALUES {insert_values}"
                 ch_hook.run(query)
+
             else:
                 break
 

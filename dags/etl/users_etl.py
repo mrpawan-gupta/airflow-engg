@@ -6,7 +6,7 @@ from dags.etl.base_etl import default_args, create_dag_tasks, template_search_pa
 from common.constants import ETL_TYPE_USERS, CH_TABLE_USERS
 
 etl_info = {
-    "create_filters": f"AND ub.created >= %(last_created_etl_time)s",
+    "create_filters": f"AND ub.created > %(last_created_etl_time)s",
     "update_filters": f"AND ub.updated > %(last_updated_etl_time)s "
                       f"AND ub.created < %(last_created_etl_time)s",
     "ch_table": CH_TABLE_USERS,

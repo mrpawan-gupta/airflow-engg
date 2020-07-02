@@ -6,7 +6,7 @@ from dags.etl.base_etl import default_args, create_dag_tasks, template_search_pa
 from common.constants import ETL_TYPE_BIZ_LOCATIONS, CH_TABLE_BIZ_LOCATIONS
 
 etl_info = {
-    "create_filters": f"AND bl.created >= %(last_created_etl_time)s",
+    "create_filters": f"AND bl.created > %(last_created_etl_time)s",
     # "update_filters": f"AND bl.updated > %(last_updated_etl_time)s "
     #                   f"AND bl.created < %(last_created_etl_time)s",
     "ch_table": CH_TABLE_BIZ_LOCATIONS,
