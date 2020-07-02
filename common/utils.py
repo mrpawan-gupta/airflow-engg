@@ -12,7 +12,7 @@ def get_timestamp_from_ch(query, parameters=None):
     records = ch_hook.get_records(query, parameters=parameters)
 
     val = records[0][0]
-    if int(val.strftime("%S")) == 0:
+    if int(val.strftime("%s")) == 0:
         return datetime.now() - timedelta(minutes=20)
 
     return val

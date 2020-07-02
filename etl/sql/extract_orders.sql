@@ -1,4 +1,5 @@
 SELECT
+    co.id,
     COALESCE(
         (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
          FROM common_orderstatusupdate
@@ -75,7 +76,6 @@ SELECT
          ORDER BY id DESC LIMIT 1), ""
     ) AS food_ready_at,
     COALESCE(co.fulfillment_mode, "") AS fulfillment_mode,
-    co.id,
     COALESCE(co.item_level_total_charges, "") AS item_level_total_charges,
     COALESCE(co.item_level_total_taxes, "") AS item_level_total_taxes,
     COALESCE(co.item_total_tax, "") AS item_total_tax,

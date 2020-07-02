@@ -1,4 +1,5 @@
 CREATE TABLE IF NOT EXISTS default.orders_log(
+    id                                  UInt64,
     acknowledged_at                     Nullable(DateTime),
     address_lat                         Nullable(Float64),
     address_lng                         Nullable(Float64),
@@ -25,7 +26,6 @@ CREATE TABLE IF NOT EXISTS default.orders_log(
     expired_at                          Nullable(DateTime),
     food_ready_at                       Nullable(DateTime),
     fulfillment_mode                    Nullable(String),
-    id                                  UInt64,
     item_level_total_charges            Nullable(Float64),
     item_level_total_taxes              Nullable(Float64),
     item_total_tax                      Nullable(Float64),
