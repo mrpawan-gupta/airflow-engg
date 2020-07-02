@@ -7,10 +7,5 @@ AS SELECT
    id, created, request_url, request_body,
    purpose, purpose_id, response_status_code,
    response_body, biz_id, elapsed_time,
---   toInt8(
---       multiIf(
---         startsWith(request_body, 'Attempt: '), SUBSTRING(request_body, 10, 1), '0'
---       )
---   ) as attempt,
-   attempt, golive_dt, partner_name, partner_id
+   attempt, golive_dt, partner_id
 FROM default.externalsystemrequestlog_log;
