@@ -9,7 +9,7 @@ SELECT
 	COALESCE(esl.response_body, "") AS response_body,
 	COALESCE(esl.biz_id, "") AS biz_id,
 	COALESCE(esl.elapsed_time, "") AS elapsed_time,
-	CASE WHEN request_body LIKE 'Attempt: %' THEN
+	CASE WHEN request_body LIKE 'Attempt: %%' THEN
 		SUBSTRING(request_body, 10, 1)
 	ELSE
 		0
