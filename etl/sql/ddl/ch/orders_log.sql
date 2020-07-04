@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS default.orders_log(
     delivery_address_ref_id             Nullable(UInt64),
     delivery_charge                     Nullable(Float64),
     delivery_date                       Nullable(DateTime),
-    discount                            Float64,
+    discount                            Nullable(Float64),
     dispatched_at                       Nullable(DateTime),
     driver_assigned_at                  Nullable(DateTime),
     driver_reached_shop_at              Nullable(DateTime),
