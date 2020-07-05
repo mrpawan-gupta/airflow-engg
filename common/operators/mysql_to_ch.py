@@ -1,4 +1,5 @@
 import datetime
+import decimal
 
 from airflow.models import BaseOperator
 from airflow.hooks.mysql_hook import MySqlHook
@@ -79,11 +80,11 @@ class MySQLToClickHouseOperator(BaseOperator):
                 ch_records = ch_hook.get_records(f"SELECT * FROM {self.ch_table} "
                                                  f"WHERE id IN {mysql_record_ids} "
                                                  f"ORDER BY id, updated DESC")
-            for ch_record in ch_records:
-                # The first id will be sign as it's mutable, so second entry will be id
-                ch_record_id = ch_record[1]
-                if ch_record_id not in old_records:
-                    old_records[ch_record_id] = ch_record
+                for ch_record in ch_records:
+                    # The first id will be sign as it's mutable, so second entry will be id
+                    ch_record_id = ch_record[1]
+                    if ch_record_id not in old_records:
+                        old_records[ch_record_id] = ch_record
 
             for r in mysql_records:
                 if self.for_update and r[0] in old_records:
@@ -116,6 +117,8 @@ class MySQLToClickHouseOperator(BaseOperator):
                     val = str(entry)
                 if isinstance(entry, str):
                     val = entry.replace('"', '').replace("'", "")
+                if isinstance(entry, decimal.Decimal):
+                    val = float(entry)
 
                 row.append(val)
 

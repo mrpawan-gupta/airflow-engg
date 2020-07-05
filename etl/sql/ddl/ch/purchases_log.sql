@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS default.purchases_log (
     pos_operator_uname          Nullable(String),
     bill_dump                   Nullable(String),
     biz_id                      UInt64,
-    biz_location_id             UInt64,
+    biz_location_id             Nullable(UInt64),
     discount                    Nullable(Float64),
     bill_number                 Nullable(String),
     city                        Nullable(String),
