@@ -24,7 +24,7 @@ template_search_path = Variable.get(VAR_ETL_SQL_PATH)
 def create_dag_tasks(dag, etl_type, etl_info):
     parameters = {}
     last_created_time = get_timestamp_from_ch(etl_info["last_etl_time_query"])
-    parameters["last_etl_time"] = last_created_time
+    parameters["last_etl_time"] = last_created_time.replace(tzinfo=None)
 
     create_mysql_to_ch = MySQLToClickHouseOperator(
         task_id=f'{etl_type}_create_mysql_to_ch',

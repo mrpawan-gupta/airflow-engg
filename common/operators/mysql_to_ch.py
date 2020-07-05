@@ -1,3 +1,5 @@
+import datetime
+
 from airflow.models import BaseOperator
 from airflow.hooks.mysql_hook import MySqlHook
 from airflow.hooks.clickhouse_hook import ClickHouseHook
@@ -43,6 +45,11 @@ class MySQLToClickHouseOperator(BaseOperator):
         self.mutable = mutable
         self.for_update = for_update
 
+    def clean_update_records(self, new_records, old_records):
+        for i, v in enumerate(new_records):
+            if v is None or (isinstance(v, str) and len(v.strip()) == 0):
+                new_records[i] = old_records[i]
+
     def get_cleaned_records(self, mysql_hook, ch_hook, max_id=None):
         sql = self.sql.format(filters=self.filters, limit=self.limit)
         new_parameters = self.parameters.copy()
@@ -56,7 +63,6 @@ class MySQLToClickHouseOperator(BaseOperator):
                 filters = f"{self.filters} AND {self.batch_rotate_field} > %({self.batch_rotate_param})s"
                 sql = self.sql.format(filters=filters, limit=self.limit)
 
-        records = []
         mysql_records = mysql_hook.get_records(sql, parameters=new_parameters)
 
         min_id = 0
@@ -67,11 +73,12 @@ class MySQLToClickHouseOperator(BaseOperator):
 
         if self.mutable:
             cleaned_records = []
-            mysql_record_ids = str(tuple([int(rec[1]) for rec in mysql_records]))
-            ch_records = ch_hook.get_records(f"SELECT * FROM {self.ch_table} "
-                                             f"WHERE id IN {mysql_record_ids} "
-                                             f"ORDER BY id, updated DESC")
             old_records = {}
+            if self.for_update:
+                mysql_record_ids = str(tuple([int(rec[0]) for rec in mysql_records]))
+                ch_records = ch_hook.get_records(f"SELECT * FROM {self.ch_table} "
+                                                 f"WHERE id IN {mysql_record_ids} "
+                                                 f"ORDER BY id, updated DESC")
             for ch_record in ch_records:
                 # The first id will be sign as it's mutable, so second entry will be id
                 ch_record_id = ch_record[1]
@@ -79,9 +86,11 @@ class MySQLToClickHouseOperator(BaseOperator):
                     old_records[ch_record_id] = ch_record
 
             for r in mysql_records:
-                if self.for_update and r[1] in old_records:
-                    neg_entry = [i for i in old_records[r[1]]]
-                    neg_entry[0] = -1
+                if self.for_update and r[0] in old_records:
+                    update_record = [i for i in old_records[r[0]][1:]]
+                    self.clean_update_records(update_record, [i for i in r])
+                    neg_entry = update_record
+                    neg_entry.insert(0, -1)
                     cleaned_records.append(neg_entry)
 
                 pos_entry = [i for i in r]
@@ -89,6 +98,8 @@ class MySQLToClickHouseOperator(BaseOperator):
                 cleaned_records.append(pos_entry)
 
             records = cleaned_records
+        else:
+            records = mysql_records
 
         return records, min_id, max_id
 
@@ -98,7 +109,17 @@ class MySQLToClickHouseOperator(BaseOperator):
 
         count = 0
         for rec in records:
-            row = str(tuple([str(entry).replace("'", '"') for entry in rec]))
+            row = []
+            for entry in rec:
+                val = entry
+                if isinstance(entry, datetime.datetime):
+                    val = str(entry)
+                if isinstance(entry, str):
+                    val = entry.replace('"', '').replace("'", "")
+
+                row.append(val)
+
+            row = str(tuple(row))
 
             if count > 0:
                 row = f" {row}"
