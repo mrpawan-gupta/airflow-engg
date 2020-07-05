@@ -113,7 +113,7 @@ class MySQLToClickHouseOperator(BaseOperator):
             row = []
             for entry in rec:
                 val = entry
-                if isinstance(entry, datetime.datetime):
+                if isinstance(entry, (datetime.datetime, datetime.date)):
                     val = str(entry)
                 if isinstance(entry, str):
                     val = entry.replace('"', '').replace("'", "")
