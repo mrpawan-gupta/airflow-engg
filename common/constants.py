@@ -7,6 +7,7 @@ SSH_CH_SERVER_CONN_ID = "ssh_ch_server_conn"
 
 # VARIABLES
 VAR_ETL_SQL_PATH = "etl_sql_path"
+VAR_LAST_ETL_TIME = 'last_etl_time'
 
 
 # ETL
