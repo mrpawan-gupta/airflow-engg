@@ -12,7 +12,7 @@ MYSQL_R_DB=$MYSQL_R_DB
 DATA_FILES_SUFFIX=$DATA_FILES_SUFFIX
 
 
-if [[ ! $TYPE =~ ^(users|orders|order_items|biz_locations|ext_rqst_log|feedback|purchase_items|purchases)$ ]]; then
+if [[ ! $TYPE =~ ^(users|orders|order_items|biz_locations|ext_rqst_log|feedback|purchase_items|purchases|wallet_txn|points_txn)$ ]]; then
     echo "Unknown script type"
     exit 1;
 fi
@@ -49,6 +49,14 @@ elif [[ $TYPE = feedback ]]; then
     ALIAS="f"
     TABLE="common_feedbackv2 AS f"
     ID_FIELD="f.id"
+elif [[ $TYPE = wallet_txn ]]; then
+    ALIAS="p"
+    TABLE="common_payment AS p"
+    ID_FIELD="p.id"
+elif [[ $TYPE = points_txn ]]; then
+    ALIAS="p"
+    TABLE="common_pointstransaction AS pt"
+    ID_FIELD="pt.id"
 fi
 
 LOG_FILE="/opt/urbanpiper/logs/extract/extract-$TYPE-$(date '+%Y-%m-%d').log"

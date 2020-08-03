@@ -6,7 +6,7 @@ PROJECT_ROOT="$PROJECT_ROOT"
 CH_SERVER_IP="$CH_SERVER_IP"
 CH_SERVER_STORAGE="$CH_SERVER_STORAGE"
 
-if [[ ! $TYPE =~ ^(users|orders|order_items|biz_locations|ext_rqst_log|feedback|purchase_items|purchases)$ ]]; then
+if [[ ! $TYPE =~ ^(users|orders|order_items|biz_locations|ext_rqst_log|feedback|purchase_items|purchases|wallet_txn|points_txn)$ ]]; then
     echo "Unknown script type"
     exit 1;
 fi
