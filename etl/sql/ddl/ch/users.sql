@@ -18,5 +18,6 @@ AS SELECT
     email_validated, birthdate, gender, timezone,
     anniversary, current_city, current_balance,
     current_points, pending_points, address,
-    is_superuser, last_login, updated
+    is_superuser, signup_location_id, last_login,
+    updated
 FROM default.users_log;

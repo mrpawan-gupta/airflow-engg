@@ -83,8 +83,15 @@ class MySQLToClickHouseOperator(BaseOperator):
                 for ch_record in ch_records:
                     # The first id will be sign as it's mutable, so second entry will be id
                     ch_record_id = ch_record[1]
+
+                    cleaned_ch_record = []
+                    for e in ch_record:
+                        if isinstance(e, bytes):
+                            e = "".join(map(chr, e))
+                        cleaned_ch_record.append(e)
+
                     if ch_record_id not in old_records:
-                        old_records[ch_record_id] = ch_record
+                        old_records[ch_record_id] = cleaned_ch_record
 
             for r in mysql_records:
                 if self.for_update and r[0] in old_records:

@@ -33,6 +33,7 @@ SELECT
     COALESCE(ub.pending_points, 0) AS pending_points,
     COALESCE(ubp.address, "") AS address,
     COALESCE(au.is_superuser, 0) AS is_superuser,
+    COALESCE(ub.signup_location_id, "") AS signup_location_id,
     CONVERT_TZ(au.last_login, "America/Los_Angeles", "UTC") AS last_login,
     CONVERT_TZ(ub.updated, "America/Los_Angeles", "UTC") AS updated
 FROM common_userbiz ub

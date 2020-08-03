@@ -22,6 +22,8 @@ ETL_TYPE_ORDERS = "orders"
 ETL_TYPE_PURCHASES = "purchases"
 ETL_TYPE_PURCHASE_ITEMS = "purchase_items"
 ETL_TYPE_USERS = "users"
+ETL_TYPE_WALLET_TXN = "wallet_txn"
+ETL_TYPE_POINTS_TXN = "points_txn"
 
 
 # CLICK HOUSE
@@ -33,3 +35,5 @@ CH_TABLE_ORDERS = 'default.orders'
 CH_TABLE_PURCHASES = 'default.purchases'
 CH_TABLE_PURCHASE_ITEMS = 'default.purchase_items'
 CH_TABLE_USERS = 'default.users'
+CH_TABLE_WALLET_TXN = 'default.wallet_txn'
+CH_TABLE_POINTS_TXN = 'default.points_txn'

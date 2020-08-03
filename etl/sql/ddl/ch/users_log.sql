@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS default.users_log (
      pending_points                 Nullable(Float64),
      address                        Nullable(String),
      is_superuser                   Nullable(UInt8),
+     signup_location_id             Nullable(UInt64),
      last_login                     Nullable(DateTime),
      updated                        DateTime
 ) ENGINE=MergeTree
