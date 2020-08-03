@@ -54,7 +54,7 @@ elif [[ $TYPE = wallet_txn ]]; then
     TABLE="common_payment AS p"
     ID_FIELD="p.id"
 elif [[ $TYPE = points_txn ]]; then
-    ALIAS="p"
+    ALIAS="pt"
     TABLE="common_pointstransaction AS pt"
     ID_FIELD="pt.id"
 fi

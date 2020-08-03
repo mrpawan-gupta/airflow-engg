@@ -27,7 +27,7 @@ template_search_path = Variable.get(VAR_ETL_SQL_PATH)
 def create_dag_tasks(dag, etl_type, etl_info):
     parameters = {}
 
-    etl_start_time = datetime.datetime.now(pytz.timezone('America/Los_Angeles'))
+    etl_start_time = datetime.datetime.utcnow()
 
     # last_created_time = get_timestamp_from_ch(etl_info["last_etl_time_query"])
     try:
@@ -36,6 +36,7 @@ def create_dag_tasks(dag, etl_type, etl_info):
         last_created_time_str = Variable.get(VAR_LAST_ETL_TIME)
     last_created_time = datetime.datetime.strptime(last_created_time_str, '%Y-%m-%d %H:%M:%S')
     parameters["last_etl_time"] = last_created_time.replace(tzinfo=None)
+    parameters['etl_start_time'] = etl_start_time.replace(tzinfo=None)
 
     create_mysql_to_ch = MySQLToClickHouseOperator(
         task_id=f'{etl_type}_create_mysql_to_ch',
@@ -57,8 +58,8 @@ def create_dag_tasks(dag, etl_type, etl_info):
     store_meta = PythonOperator(
         task_id=f'{etl_type}_store_meta',
         provide_context=True,
-        python_callable=lambda last_etl_time: Variable.set(f"{etl_type}_{VAR_LAST_ETL_TIME}",
-                                                           last_etl_time),
+        python_callable=lambda **context: Variable.set(f"{etl_type}_{VAR_LAST_ETL_TIME}",
+                                                       context['last_etl_time']),
         op_kwargs={
             "last_etl_time": etl_start_time.strftime("%Y-%m-%d %H:%M:%S")
         },

@@ -6,7 +6,7 @@ from dags.etl.base_etl import default_args, create_dag_tasks, template_search_pa
 from common.constants import ETL_TYPE_USERS, CH_TABLE_USERS
 
 etl_info = {
-    "create_filters": f"AND ub.created > %(last_etl_time)s",
+    "create_filters": f"AND ub.created >= %(last_etl_time)s AND ub.created < %(etl_start_time)s",
     "update_filters": f"""AND ub.id IN (
                             SELECT DISTINCT(id) AS id
                             FROM (SELECT id FROM common_userbiz

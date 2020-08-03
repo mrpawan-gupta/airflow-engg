@@ -7,7 +7,7 @@ from common.constants import ETL_TYPE_FEEDBACK, CH_TABLE_FEEDBACK
 
 
 etl_info = {
-    "create_filters": f"AND f.created > %(last_etl_time)s",
+    "create_filters": f"AND f.created >= %(last_etl_time)s AND f.created < %(etl_start_time)s",
     "ch_table": CH_TABLE_FEEDBACK,
     "last_etl_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
                            f"FROM {CH_TABLE_FEEDBACK}",

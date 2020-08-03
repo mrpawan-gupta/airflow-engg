@@ -71,6 +71,8 @@ class MySQLToClickHouseOperator(BaseOperator):
         if len(mysql_records):
             min_id = mysql_records[0][0]
             max_id = mysql_records[-1][0]
+        else:
+            return mysql_records, min_id, max_id
 
         if self.mutable:
             cleaned_records = []
@@ -167,6 +169,8 @@ class MySQLToClickHouseOperator(BaseOperator):
             self.process_in_batch(mysql_hook, ch_hook)
         else:
             records, _, _ = self.get_cleaned_records(mysql_hook, ch_hook)
-            insert_values = self.stringify_insert_values(records)
-            query = f"INSERT INTO {self.ch_table} VALUES {insert_values}"
-            ch_hook.run(query)
+
+            if len(records):
+                insert_values = self.stringify_insert_values(records)
+                query = f"INSERT INTO {self.ch_table} VALUES {insert_values}"
+                ch_hook.run(query)
