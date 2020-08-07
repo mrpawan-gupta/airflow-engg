@@ -1,6 +1,5 @@
 CREATE TABLE IF NOT EXISTS default.order_items_log(
   id                        UInt64,
-  order_id                  UInt64,
   biz_item_id               Nullable(UInt64),
   merchant_ref_id           Nullable(String),
   item_quantity             Nullable(UInt16),
@@ -12,7 +11,6 @@ CREATE TABLE IF NOT EXISTS default.order_items_log(
   item_weight               Nullable(Float64),
   total_charge              Nullable(Float64),
   total_tax                 Nullable(Float64),
-  created                   DateTime,
   biz_id                    UInt64,
   userbiz_id                Nullable(UInt64),
   order_state               Nullable(String),
@@ -27,6 +25,8 @@ CREATE TABLE IF NOT EXISTS default.order_items_log(
   delivery_date             Nullable(DateTime),
   payment_mode              Nullable(String),
   fulfillment_mode          Nullable(String),
-  coupon_text               Nullable(String)
+  coupon_text               Nullable(String),
+  created                   DateTime,
+  order_id                  UInt64
 ) ENGINE=MergeTree ORDER BY (biz_id, id)
 SETTINGS storage_policy='ebs_gp2_1_primary';
