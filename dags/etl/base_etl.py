@@ -87,7 +87,6 @@ def create_dag_tasks(dag, etl_type, etl_info):
             ch_table=etl_info['ch_table'],
             filters=etl_info["update_filters"],
             limit=f"LIMIT {ETL_BATCH_SIZE}",
-            parameters=parameters,
             batch_rotate_field=etl_info["batch_rotate_field"],
             batch_rotate_param=etl_info["batch_rotate_param"],
             batch_size=ETL_BATCH_SIZE,
