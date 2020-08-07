@@ -18,7 +18,6 @@ class MySQLToClickHouseOperator(BaseOperator):
                  sql,
                  ch_conn_id,
                  ch_table,
-                 parameters={},
                  filters="",
                  limit="",
                  batch_rotate_field=None,
@@ -37,7 +36,6 @@ class MySQLToClickHouseOperator(BaseOperator):
         self.sql = sql
         self.ch_conn_id = ch_conn_id
         self.ch_table = ch_table
-        self.parameters = parameters
         self.filters = filters
         self.limit = limit
         self.batch_rotate_field = batch_rotate_field
@@ -51,9 +49,9 @@ class MySQLToClickHouseOperator(BaseOperator):
             if v is None or (isinstance(v, str) and len(v.strip()) == 0):
                 new_records[i] = old_records[i]
 
-    def get_cleaned_records(self, mysql_hook, ch_hook, max_id=None):
+    def get_cleaned_records(self, mysql_hook, ch_hook, parameters, max_id=None):
         sql = self.sql.format(filters=self.filters, limit=self.limit)
-        new_parameters = self.parameters.copy()
+        new_parameters = parameters.copy()
 
         if self.batch_rotate_field is not None:
             if self.batch_rotate_param is None:
@@ -142,11 +140,12 @@ class MySQLToClickHouseOperator(BaseOperator):
 
         return result
 
-    def process_in_batch(self, mysql_hook, ch_hook):
+    def process_in_batch(self, mysql_hook, ch_hook, parameters):
         max_id = None
 
         while True:
-            records, min_id, max_id = self.get_cleaned_records(mysql_hook, ch_hook, max_id=max_id)
+            records, min_id, max_id = self.get_cleaned_records(mysql_hook, ch_hook, parameters,
+                                                               max_id=max_id)
 
             records_len = len(records)
 
@@ -164,11 +163,13 @@ class MySQLToClickHouseOperator(BaseOperator):
     def execute(self, context):
         mysql_hook = MySqlHook(self.mysql_conn_id)
         ch_hook = ClickHouseHook(self.ch_conn_id)
+        etl_meta = context['ti'].xcom_pull(task_ids='setup_task')
+        parameters = etl_meta['parameters']
 
         if self.batch_rotate_field is not None:
-            self.process_in_batch(mysql_hook, ch_hook)
+            self.process_in_batch(mysql_hook, ch_hook, parameters)
         else:
-            records, _, _ = self.get_cleaned_records(mysql_hook, ch_hook)
+            records, _, _ = self.get_cleaned_records(mysql_hook, ch_hook, parameters)
 
             if len(records):
                 insert_values = self.stringify_insert_values(records)

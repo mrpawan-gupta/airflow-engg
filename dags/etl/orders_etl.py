@@ -7,7 +7,7 @@ from common.constants import ETL_TYPE_ORDERS, CH_TABLE_ORDERS
 
 
 etl_info = {
-    "create_filters": f"AND co.created >= %(last_etl_time)s AND co.created < %(etl_start_time)s",
+    "create_filters": f"AND co.created >= %(last_etl_time)s AND co.created <= %(etl_start_time)s",
     "update_filters": f"""
                         AND co.created < %(last_etl_time)s
                         AND co.id IN (
@@ -28,8 +28,8 @@ dag_name = f"{ETL_TYPE_ORDERS}_etl"
 
 dag = airflow.DAG(
     dag_name,
-    schedule_interval=timedelta(minutes=10),
-    dagrun_timeout=timedelta(minutes=15),
+    schedule_interval='*/10 * * * *',
+    dagrun_timeout=timedelta(minutes=7),
     template_searchpath=template_search_path,
     default_args=default_args,
 )

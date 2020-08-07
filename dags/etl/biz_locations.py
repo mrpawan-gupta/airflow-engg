@@ -6,7 +6,7 @@ from dags.etl.base_etl import default_args, create_dag_tasks, template_search_pa
 from common.constants import ETL_TYPE_BIZ_LOCATIONS, CH_TABLE_BIZ_LOCATIONS
 
 etl_info = {
-    "create_filters": f"AND bl.created >= %(last_etl_time)s AND bl.created < %(etl_start_time)s",
+    "create_filters": f"AND bl.created >= %(last_etl_time)s AND bl.created <= %(etl_start_time)s",
     # "update_filters": f"AND bl.updated >= %(last_etl_time)s "
     #                   f"AND bl.created < %(last_etl_time)s",
     "ch_table": CH_TABLE_BIZ_LOCATIONS,
@@ -22,8 +22,8 @@ dag_name = f"{ETL_TYPE_BIZ_LOCATIONS}_etl"
 
 dag = airflow.DAG(
     dag_name,
-    schedule_interval=timedelta(minutes=10),
-    dagrun_timeout=timedelta(minutes=15),
+    schedule_interval='*/10 * * * *',
+    dagrun_timeout=timedelta(minutes=7),
     template_searchpath=template_search_path,
     default_args=default_args,
 )
