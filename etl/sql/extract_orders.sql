@@ -1,7 +1,7 @@
 SELECT
     co.id,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id AND order_state="Acknowledged"
          ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
@@ -13,29 +13,29 @@ SELECT
     COALESCE(bl.biz_location_nickname, "") AS biz_location_name,
     COALESCE(pl.biz_platform_id, "") AS biz_platform_id,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id
          AND order_state="Cancelled" ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
     ) AS cancelled_at,
     COALESCE(bl.city, "") AS city,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id
          AND order_state="Completed" ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
     ) AS completed_at,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
         FROM common_orderstatusupdate
         WHERE order_id=co.id AND order_state="Confirmed"
         ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
     ) AS confirmed_at,
     COALESCE(co.coupon_id, "0") AS coupon_id,
     COALESCE(co.coupon_text, "") AS coupon_text,
-    CONVERT_TZ(co.created, "America/Los_Angeles", "UTC") AS created,
+    co.created,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id AND order_state="Declined by delivery partner"
          ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
@@ -43,34 +43,34 @@ SELECT
     COALESCE(co.delivery_address, "") AS delivery_address,
     COALESCE(co.delivery_address_ref_id,  "") AS delivery_address_ref_id,
     COALESCE(co.delivery_charge, 0.0) AS delivery_charge,
-    COALESCE(CONVERT_TZ(co.delivery_date, "America/Los_Angeles", "UTC"), "0000-00-00 00:00:00") AS delivery_date,
+    COALESCE(co.delivery_date, "0000-00-00 00:00:00") AS delivery_date,
     COALESCE(co.discount, 0.0) AS discount,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id
          AND order_state="Dispatched" ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
     ) AS dispatched_at,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id AND order_state="Driver assigned"
          ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
     ) AS driver_assigned_at,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id
          AND order_state="Driver reached shop" ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
     ) AS driver_reached_shop_at,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id AND order_state="Expired"
          ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
     ) AS expired_at,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id AND order_state="Food Ready"
          ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
@@ -81,7 +81,7 @@ SELECT
     COALESCE(co.item_total_tax, 0.0) AS item_total_tax,
     COALESCE(co.merchant_ref_id, "") AS merchant_ref_id,
     COALESCE(
-        (SELECT CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id AND order_state="Modified"
          ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
@@ -97,8 +97,7 @@ SELECT
     COALESCE(co.payment_mode, "") AS payment_mode,
     COALESCE(co.phone, "") AS phone,
     COALESCE(
-        (SELECT
-         CONVERT_TZ(created, "America/Los_Angeles", "UTC") AS "created"
+        (SELECT created
          FROM common_orderstatusupdate
          WHERE order_id=co.id AND order_state="Placed" ORDER BY id DESC LIMIT 1), "0000-00-00 00:00:00"
     ) AS placed_at,
@@ -111,7 +110,7 @@ SELECT
     COALESCE(co.total_taxes, 0.0) AS total_taxes,
     COALESCE(co.total_weight, 0.0) AS total_weight,
     COALESCE(co.transaction_id, "") AS transaction_id,
-    COALESCE(CONVERT_TZ(co.updated, "America/Los_Angeles", "UTC"), "0000-00-00 00:00:00") AS updated,
+    COALESCE(co.updated, "0000-00-00 00:00:00") AS updated,
     COALESCE(co.user_id, 0) AS user_id,
     COALESCE(ub.id, "") AS userbiz_id,
     COALESCE(co.wallet_credit_applied, 0.0) AS wallet_credit_applied

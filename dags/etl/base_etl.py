@@ -36,12 +36,8 @@ def create_dag_tasks(dag, etl_type, etl_info):
             last_created_time_str = Variable.get(VAR_LAST_ETL_TIME)
         last_created_time = datetime.datetime.strptime(last_created_time_str, '%Y-%m-%d %H:%M:%S')
 
-        parameters["last_etl_time"] = last_created_time.astimezone(pytz.utc)\
-                                                       .astimezone(pytz.timezone('America/Los_Angeles'))\
-                                                       .replace(tzinfo=None)
-        parameters['etl_start_time'] = etl_start_time.astimezone(pytz.utc)\
-                                                     .astimezone(pytz.timezone('America/Los_Angeles'))\
-                                                     .replace(tzinfo=None)
+        parameters["last_etl_time"] = last_created_time
+        parameters['etl_start_time'] = etl_start_time
         return {"parameters": parameters, "etl_start_time": etl_start_time}
 
     setup_task = PythonOperator(

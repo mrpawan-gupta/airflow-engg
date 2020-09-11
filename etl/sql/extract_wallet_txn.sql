@@ -11,7 +11,7 @@ SELECT
     COALESCE(p.payment_src, "") AS payment_src,
     COALESCE(p.biz_location_id, "") AS biz_location_id,
     COALESCE(p.bill_number, "") AS bill_number,
-    CONVERT_TZ(p.created,  "America/Los_Angeles", "UTC") AS created
+    p.created
 FROM common_payment p
 LEFT JOIN common_userbiz ub on p.user_id=ub.user_id AND p.biz_id = ub.biz_id
 WHERE p.biz_id IS NOT NULL

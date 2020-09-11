@@ -3,7 +3,7 @@ SELECT
     COALESCE(p.userbiz_id, "") AS userbiz_id,
     COALESCE(p.facilitator_id, "") AS facilitator_id,
     COALESCE(p.amount, "") AS amount,
-    COALESCE(CONVERT_TZ(p.created, "America/Los_Angeles", "UTC"), "") AS created,
+    COALESCE(p.created, "") AS created,
     COALESCE(p.pos_mc_id, "") AS pos_mc_id,
     COALESCE(p.pos_operator_uname, "") AS pos_operator_uname,
     COALESCE(p.bill_dump, "") AS bill_dump,

@@ -9,8 +9,6 @@ from common.constants import ETL_TYPE_PURCHASE_ITEMS, CH_TABLE_PURCHASE_ITEMS
 etl_info = {
     "create_filters": f"AND s.created >= %(last_etl_time)s AND s.created <= %(etl_start_time)s",
     "ch_table": CH_TABLE_PURCHASE_ITEMS,
-    "last_etl_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
-                           f"FROM {CH_TABLE_PURCHASE_ITEMS}",
     "batch_rotate_field": "s.id",
     "batch_rotate_param": "s_id",
     "mutable": False

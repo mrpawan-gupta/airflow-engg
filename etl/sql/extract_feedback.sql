@@ -2,7 +2,7 @@
     f.id,
     COALESCE(f.rating, "") AS rating,
     COALESCE(f.comments, "") AS comments,
-    COALESCE(CONVERT_TZ(f.created, "America/Los_Angeles", "UTC"), "") AS created,
+    COALESCE(f.created, "") AS created,
     COALESCE(f.object_id, "") AS object_id,
     f.biz_id,
     COALESCE(f.content_type_id, "") AS content_type_id,

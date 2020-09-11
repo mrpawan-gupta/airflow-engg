@@ -5,8 +5,8 @@ SELECT
     au.username,
     COALESCE(au.first_name, "") AS first_name,
     COALESCE(au.last_name, "") AS last_name,
-    CONVERT_TZ(au.date_joined, "America/Los_Angeles", "UTC") AS date_joined,
-    CONVERT_TZ(ub.created, "America/Los_Angeles", "UTC") AS created,
+    au.date_joined,
+    ub.created,
     COALESCE(ub.current_level, 0.0) AS current_level,
     COALESCE(ub.biz_specific_sequence_number, -1) AS biz_specific_sequence_number,
     COALESCE(ub.transactional_emails_enabled, 0) AS transactional_emails_enabled,
@@ -34,8 +34,8 @@ SELECT
     COALESCE(ubp.address, "") AS address,
     COALESCE(au.is_superuser, 0) AS is_superuser,
     COALESCE(ub.signup_location_id, "") AS signup_location_id,
-    CONVERT_TZ(au.last_login, "America/Los_Angeles", "UTC") AS last_login,
-    CONVERT_TZ(ub.updated, "America/Los_Angeles", "UTC") AS updated
+    au.last_login,
+    ub.updated
 FROM common_userbiz ub
 LEFT JOIN common_userbizprofile ubp on ub.id = ubp.userbiz_id
 LEFT JOIN auth_user au on ub.user_id = au.id

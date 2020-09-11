@@ -18,8 +18,6 @@ etl_info = {
                         )
                       """,
     "ch_table": CH_TABLE_ORDERS,
-    "last_etl_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
-                           f"FROM {CH_TABLE_ORDERS}",
     "batch_rotate_field": "co.id",
     "batch_rotate_param": "co_id",
     "mutable": True

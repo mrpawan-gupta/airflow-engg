@@ -17,8 +17,6 @@ etl_info = {
                             ) AS fs ORDER BY fs.id)
                       """,
     "ch_table": CH_TABLE_USERS,
-    "last_etl_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
-                           f"FROM {CH_TABLE_USERS}",
     "batch_rotate_field": "ub.id",
     "batch_rotate_param": "ub_id",
     "mutable": True

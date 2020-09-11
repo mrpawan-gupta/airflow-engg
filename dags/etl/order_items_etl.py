@@ -9,8 +9,6 @@ from common.constants import ETL_TYPE_ORDER_ITEMS, CH_TABLE_ORDER_ITEMS
 etl_info = {
     "create_filters": f"AND o.created >= %(last_etl_time)s AND o.created <= %(etl_start_time)s",
     "ch_table": CH_TABLE_ORDER_ITEMS,
-    "last_etl_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
-                           f"FROM {CH_TABLE_ORDER_ITEMS}",
     "batch_rotate_field": "oi.id",
     "batch_rotate_param": "oi_id",
     "mutable": False

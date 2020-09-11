@@ -22,11 +22,11 @@ SELECT
     COALESCE(o.order_subtotal, "") AS order_subtotal,
     COALESCE(pl.platform_order_id, "") AS platform_order_id,
     COALESCE(bl.city, "") AS city,
-    COALESCE(CONVERT_TZ(o.delivery_date, "America/Los_Angeles", "UTC"), "") AS delivery_date,
+    COALESCE(o.delivery_date, "") AS delivery_date,
     COALESCE(o.payment_mode, "") AS payment_mode,
     COALESCE(o.fulfillment_mode, "") AS fulfillment_mode,
     COALESCE(o.coupon_text, "") AS coupon_text,
-    COALESCE(CONVERT_TZ(o.created, "America/Los_Angeles", "UTC"), "") AS created,
+    COALESCE(o.created, "") AS created,
     COALESCE(oi.order_id, "") AS order_id
 FROM common_orderitem oi
 LEFT JOIN common_order o

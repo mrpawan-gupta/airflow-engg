@@ -1,6 +1,6 @@
 SELECT
     esl.id,
-    COALESCE(CONVERT_TZ(esl.created, "America/Los_Angeles", "UTC"), "") AS created,
+    COALESCE(esl.created, "") AS created,
     COALESCE(esl.request_url, "") AS request_url,
     COALESCE(esl.request_body, "") AS request_body,
     COALESCE(esl.purpose, "") AS purpose,
@@ -16,7 +16,7 @@ SELECT
     END AS attempt,
     COALESCE((
         SELECT
-            CONVERT_TZ(golive_dt, "America/Los_Angeles", "UTC")
+            golive_dt
         FROM common_partnerbiz
         WHERE biz_id = esl.biz_id
         LIMIT 1), "") AS golive_dt,

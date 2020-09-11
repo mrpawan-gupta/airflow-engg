@@ -16,12 +16,12 @@ SELECT
     COALESCE(bl.primary_contact_email, "") AS primary_contact_email,
     bl.biz_id,
     COALESCE(bl.is_active, 0) AS is_active,
-    COALESCE(CONVERT_TZ(bl.created, "America/Los_Angeles", "UTC"), "") AS created ,
+    COALESCE(bl.created, "") AS created ,
     COALESCE(bl.sort_order, "") AS sort_order,
     COALESCE(bl.min_order_total, "") AS min_order_total,
     COALESCE(bl.minimum_order_delivery_time, "") AS min_order_delivery_time,
     COALESCE(bl.minimum_order_pickup_time, "") AS min_order_pickup_time,
-    COALESCE(CONVERT_TZ(bl.last_inventory_update, "America/Los_Angeles", "UTC"), "") AS last_inventory_update
+    COALESCE(bl.last_inventory_update, "") AS last_inventory_update
 FROM common_bizlocation bl
 LEFT JOIN common_biz as b on b.biz_id = bl.biz_id
 WHERE bl.biz_id IS NOT NULL

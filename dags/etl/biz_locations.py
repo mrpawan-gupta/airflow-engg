@@ -10,8 +10,6 @@ etl_info = {
     # "update_filters": f"AND bl.updated >= %(last_etl_time)s "
     #                   f"AND bl.created < %(last_etl_time)s",
     "ch_table": CH_TABLE_BIZ_LOCATIONS,
-    "last_etl_time_query": f"SELECT toDateTime(MAX(created), 'America/Los_Angeles') "
-                           f"FROM {CH_TABLE_BIZ_LOCATIONS}",
     "batch_rotate_field": "bl.biz_location_id",
     "batch_rotate_param": "bl_id",
     "mutable": True,
