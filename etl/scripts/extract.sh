@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 TYPE=$1
+MAX_ID=$2
 
 PROJECT_ROOT="$PROJECT_ROOT"
 STORAGE_PATH=$STORAGE_PATH
@@ -64,8 +65,13 @@ LOG_FILE="/opt/urbanpiper/logs/extract/extract-$TYPE-$(date '+%Y-%m-%d').log"
 TOTAL_MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
                 -e "select max($ID_FIELD) from $TABLE"`
 
-MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
-                -e "select min($ID_FIELD) from $TABLE"`
+if [ ! $MAX_ID ]; then
+  echo "No max id getting min id from DB."
+  MAX_ID=`mysql -N -u "$MYSQL_R_USER" -h "$MYSQL_R_HOST" --password="$MYSQL_R_PASS" $MYSQL_R_DB \
+                  -e "select min($ID_FIELD) from $TABLE"`
+else
+  echo "Max ID passed - $MAX_ID"
+fi
 
 LIMIT=30000
 ENTRY_PER_FILE=10000000
@@ -124,11 +130,11 @@ do
 done
 
 for f in `cat "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"`; do
-    aws s3 cp "$STORAGE_PATH/$f" "$S3_BUCKET_PATH/" >> $LOG_FILE
+    # aws s3 cp "$STORAGE_PATH/$f" "$S3_BUCKET_PATH/" >> $LOG_FILE
     # rm -rf "$STORAGE_PATH/$f"
 done
 
-aws s3 cp "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX" "$S3_BUCKET_PATH/" >> $LOG_FILE
+# aws s3 cp "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX" "$S3_BUCKET_PATH/" >> $LOG_FILE
 # rm -rf "$STORAGE_PATH/$TYPE$DATA_FILES_SUFFIX"
 
 # Find maximum number - aws s3 ls s3://up-data/db-dumps/ | grep -i "ch_common_order-" | grep -v NULL | awk '{print $4}' | cut -d'-' -f 2 | sort -n | sed -n '$s/^//p'
