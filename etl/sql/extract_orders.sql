@@ -113,7 +113,10 @@ SELECT
     COALESCE(co.updated, "0000-00-00 00:00:00") AS updated,
     COALESCE(co.user_id, 0) AS user_id,
     COALESCE(ub.id, "") AS userbiz_id,
-    COALESCE(co.wallet_credit_applied, 0.0) AS wallet_credit_applied
+    COALESCE(co.wallet_credit_applied, 0.0) AS wallet_credit_applied,
+    (SELECT COALESCE(SUM(value), 00)
+     FROM common_orderdiscountdetails
+     WHERE order_id=co.id AND is_merchant_discount=1) AS merchant_discount
 FROM common_order co
 LEFT JOIN common_bizlocation bl ON co.biz_location_id=bl.biz_location_id
 LEFT JOIN common_userbiz ub ON ub.biz_id=co.biz_id AND ub.user_id=co.user_id

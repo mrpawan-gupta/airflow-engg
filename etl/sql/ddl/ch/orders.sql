@@ -20,5 +20,5 @@ AS SELECT
     packaging_charge, payment_mode, phone, placed_at, platform_order_id,
     reward_id, tax_rate, time_slot_end, time_slot_start, total_charges,
     total_taxes, total_weight, transaction_id, updated, user_id,
-    userbiz_id, wallet_credit_applied
+    userbiz_id, wallet_credit_applied, merchant_discount
 FROM default.orders_log;
