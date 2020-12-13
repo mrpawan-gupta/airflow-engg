@@ -24,7 +24,9 @@ default_args = {
 template_search_path = Variable.get(VAR_ETL_SQL_PATH)
 
 
-def create_dag_tasks(dag, etl_type, etl_info):
+def create_dag_tasks(dag, etl_type, etl_info, batch_size=None):
+    if batch_size is None:
+        batch_size = ETL_BATCH_SIZE
 
     def setup(**context):
         parameters = {}
@@ -54,10 +56,10 @@ def create_dag_tasks(dag, etl_type, etl_info):
         ch_conn_id=CH_CONN_ID,
         ch_table=etl_info['ch_table'],
         filters=etl_info["create_filters"],
-        limit=f"LIMIT {ETL_BATCH_SIZE}",
+        limit=f"LIMIT {batch_size}",
         batch_rotate_field=etl_info["batch_rotate_field"],
         batch_rotate_param=etl_info["batch_rotate_param"],
-        batch_size=ETL_BATCH_SIZE,
+        batch_size=batch_size,
         mutable=etl_info.get("mutable", False),
         for_update=False,
         provide_context=True,
@@ -82,10 +84,10 @@ def create_dag_tasks(dag, etl_type, etl_info):
             ch_conn_id=CH_CONN_ID,
             ch_table=etl_info['ch_table'],
             filters=etl_info["update_filters"],
-            limit=f"LIMIT {ETL_BATCH_SIZE}",
+            limit=f"LIMIT {batch_size}",
             batch_rotate_field=etl_info["batch_rotate_field"],
             batch_rotate_param=etl_info["batch_rotate_param"],
-            batch_size=ETL_BATCH_SIZE,
+            batch_size=batch_size,
             mutable=etl_info.get("mutable", False),
             for_update=True,
             dag=dag

@@ -22,4 +22,4 @@ dag = airflow.DAG(
     default_args=default_args,
 )
 
-create_dag_tasks(dag, ETL_TYPE_EXT_RQST_LOG, etl_info)
+create_dag_tasks(dag, ETL_TYPE_EXT_RQST_LOG, etl_info, batch_size=200)
