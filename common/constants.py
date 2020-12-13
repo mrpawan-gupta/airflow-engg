@@ -11,7 +11,7 @@ VAR_LAST_ETL_TIME = 'last_etl_time'
 
 
 # ETL
-ETL_BATCH_SIZE = 1000
+ETL_BATCH_SIZE = 500
 
 # ETL TYPES
 ETL_TYPE_BIZ_LOCATIONS = "biz_locations"

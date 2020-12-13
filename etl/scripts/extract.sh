@@ -58,6 +58,10 @@ elif [[ $TYPE = points_txn ]]; then
     ALIAS="pt"
     TABLE="common_pointstransaction AS pt"
     ID_FIELD="pt.id"
+elif [[ $TYPE = order_discounts ]]; then
+    ALIAS="od"
+    TABLE="common_orderdiscountdetails AS od"
+    ID_FIELD="od.id"
 fi
 
 LOG_FILE="/opt/urbanpiper/logs/extract/extract-$TYPE-$(date '+%Y-%m-%d').log"
