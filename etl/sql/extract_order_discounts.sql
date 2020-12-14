@@ -28,7 +28,7 @@ SELECT
     COALESCE(o.fulfillment_mode, "") AS fulfillment_mode,
     COALESCE(o.coupon_text, "") AS order_coupon_text,
 
-    COALESCE(od.item_id) AS p_ila_id
+    COALESCE(od.item_id, "") AS p_ila_id
 
 FROM common_orderdiscountdetails od
 LEFT JOIN common_order o
