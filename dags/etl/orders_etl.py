@@ -26,8 +26,8 @@ dag_name = f"{ETL_TYPE_ORDERS}_etl"
 
 dag = airflow.DAG(
     dag_name,
-    schedule_interval='*/10 * * * *',
-    dagrun_timeout=timedelta(minutes=7),
+    schedule_interval='*/12 * * * *',
+    dagrun_timeout=timedelta(minutes=11),
     template_searchpath=template_search_path,
     default_args=default_args,
 )
