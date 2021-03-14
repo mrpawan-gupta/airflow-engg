@@ -3,6 +3,7 @@ import logging
 from datetime import timedelta
 
 import airflow
+from airflow.exceptions import AirflowException
 from airflow.operators.python import PythonOperator
 from airflow.providers.amazon.aws.hooks.sqs import SQSHook
 
@@ -42,14 +43,25 @@ def sqs_to_es(**context):
         for i in range(50):
             msgs = sqs_conn.receive_message(QueueUrl=queue_url,
                                             MaxNumberOfMessages=10, WaitTimeSeconds=5)
-            if "Messages" is msgs and msgs["Messages"]:
+            if "Messages" in msgs and msgs["Messages"]:
                 for msg in msgs["Messages"]:
+                    msg_entities = []
                     try:
                         msg_body = msg["Body"]
                         msg_json = json.loads(msg_body)
                         msgs_json.append(msg_json)
+                        msg_entities.append(
+                            {'Id': msg['MessageId'],
+                             'ReceiptHandle': msg['ReceiptHandle']}
+                        )
+
                     except Exception as ex:
                         logger.info(f"error parsing sqs json - {ex}")
+
+                    if len(msg_entities) > 0:
+                        result = sqs_conn.delete_message_batch(QueueUrl=queue_url, Entries=msg_entities)
+                        if 'Successful' in result:
+                            raise AirflowException("unable to delete sqs messages")
             else:
                 empty_msg = True
                 break

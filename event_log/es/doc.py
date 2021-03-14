@@ -35,7 +35,7 @@ class ExtRqstLogDoc(Document):
 
         return ExtRqstLogDoc(
             meta={"id": id_hash},
-            created=data["created"],
+            created=datetime.strptime(data["created"], "%Y-%m-%d %H:%M:%S"),
             biz_id=data["biz_id"],
             rqst_url=data["rqst_url"],
             rqst_body=data["rqst_body"],
