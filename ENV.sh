@@ -36,7 +36,6 @@ export AIRFLOW_CONN_CH_DEFAULT="clickhouse://$CH_USER:$CH_PASS@$CH_SERVER_IP:900
 export AIRFLOW__WEBSERVER__AUTH_BACKEND="airflow.contrib.auth.backends.google_auth"
 
 # Google Auth
-export AIRFLOW__GOOGLE__CLIENT_ID="google_client_id"
-export AIRFLOW__GOOGLE__CLIENT_SECRET="google_client_secret"
-export AIRFLOW__GOOGLE__OAUTH_CALLBACK_ROUTE="/oauth2/callback"
-export AIRFLOW__GOOGLE__DOMAIN="example.com"
+export IS_GOOGLE_AUTH="False"
+export GOOGLE_KEY="google_client_id"
+export GOOGLE_SECRET_KEY="google_client_secret"

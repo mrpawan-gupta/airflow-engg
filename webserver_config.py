@@ -18,7 +18,7 @@
 """Default configuration for the Airflow webserver"""
 import os
 
-from flask_appbuilder.security.manager import AUTH_DB
+from flask_appbuilder.security.manager import AUTH_DB, AUTH_OAUTH
 
 # from flask_appbuilder.security.manager import AUTH_LDAP
 # from flask_appbuilder.security.manager import AUTH_OAUTH
@@ -44,7 +44,13 @@ WTF_CSRF_ENABLED = True
 # AUTH_LDAP : Is for LDAP
 # AUTH_REMOTE_USER : Is for using REMOTE_USER from web server
 # AUTH_OAUTH : Is for OAuth
-AUTH_TYPE = AUTH_DB
+if eval(os.environ.get("IS_GOOGLE_AUTH", 'False')):
+    AUTH_TYPE = AUTH_OAUTH
+else:
+    AUTH_TYPE = AUTH_DB
+
+GOOGLE_KEY = os.environ.get("GOOGLE_SECRET_KEY", "")
+GOOGLE_SECRET_KEY = os.environ.get("GOOGLE_SECRET_KEY")
 
 # Uncomment to setup Full admin role name
 # AUTH_ROLE_ADMIN = 'Admin'
@@ -71,22 +77,22 @@ AUTH_TYPE = AUTH_DB
 
 # When using OAuth Auth, uncomment to setup provider(s) info
 # Google OAuth example:
-# OAUTH_PROVIDERS = [{
-#   'name':'google',
-#     'token_key':'access_token',
-#     'icon':'fa-google',
-#         'remote_app': {
-#             'api_base_url':'https://www.googleapis.com/oauth2/v2/',
-#             'client_kwargs':{
-#                 'scope': 'email profile'
-#             },
-#             'access_token_url':'https://accounts.google.com/o/oauth2/token',
-#             'authorize_url':'https://accounts.google.com/o/oauth2/auth',
-#             'request_token_url': None,
-#             'client_id': GOOGLE_KEY,
-#             'client_secret': GOOGLE_SECRET_KEY,
-#         }
-# }]
+OAUTH_PROVIDERS = [{
+  'name': 'google',
+  'token_key': 'access_token',
+  'icon': 'fa-google',
+  'remote_app': {
+      'api_base_url': 'https://www.googleapis.com/oauth2/v2/',
+      'client_kwargs': {
+          'scope': 'email profile'
+      },
+      'access_token_url': 'https://accounts.google.com/o/oauth2/token',
+      'authorize_url': 'https://accounts.google.com/o/oauth2/auth',
+      'request_token_url': None,
+      'client_id': GOOGLE_KEY,
+      'client_secret': GOOGLE_SECRET_KEY,
+  }
+}]
 
 # When using LDAP Auth, setup the ldap server
 # AUTH_LDAP_SERVER = "ldap://ldapserver.new"
