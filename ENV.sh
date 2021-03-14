@@ -23,20 +23,20 @@ export CH_PASS="localhost"
 export CH_USER="default"
 export CH_PASS="Up123pU"
 
-# Airflow
+
+### Airflow
 export AIRFLOW_HOME="$PROJECT_ROOT"
 
 # Connection
 export AIRFLOW__CORE__FERNET_KEY="dummy-fernet-key"
 export AIRFLOW__CORE__SQL_ALCHEMY_CONN="mysql://$AF_MYSQL_USER:$AF_MYSQL_PASS@$AF_MYSQL_HOST:$AF_MYSQL_PORT/$AF_MYSQL_DB"
+export AIRFLOW_CONN_CH_DEFAULT="clickhouse://$CH_USER:$CH_PASS@$CH_SERVER_IP:9000/default"
 
 # Web
 export AIRFLOW__WEBSERVER__AUTH_BACKEND="airflow.contrib.auth.backends.google_auth"
 
-# Google auth
+# Google Auth
 export AIRFLOW__GOOGLE__CLIENT_ID="google_client_id"
 export AIRFLOW__GOOGLE__CLIENT_SECRET="google_client_secret"
 export AIRFLOW__GOOGLE__OAUTH_CALLBACK_ROUTE="/oauth2/callback"
 export AIRFLOW__GOOGLE__DOMAIN="example.com"
-
-export AIRFLOW_CONN_CH_DEFAULT="clickhouse://$CH_USER:$CH_PASS@$CH_SERVER_IP:9000/default"

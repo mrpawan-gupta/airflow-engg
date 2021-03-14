@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from airflow.hooks.clickhouse_hook import ClickHouseHook
+from airflow_clickhouse_plugin.hooks import ClickHouseHook
 
 from common.constants import CH_CONN_ID
 

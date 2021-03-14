@@ -1,5 +1,5 @@
 from airflow.models import BaseOperator
-from airflow.hooks.mysql_hook import MySqlHook
+from airflow.providers.mysql.hooks.mysql import MySqlHook
 
 
 class MySQLToS3Operator(BaseOperator):

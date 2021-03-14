@@ -2,8 +2,8 @@ import datetime
 import decimal
 
 from airflow.models import BaseOperator
-from airflow.hooks.mysql_hook import MySqlHook
-from airflow.hooks.clickhouse_hook import ClickHouseHook
+from airflow.providers.mysql.hooks.mysql import MySqlHook
+from airflow_clickhouse_plugin.hooks import ClickHouseHook
 
 
 class MySQLToClickHouseOperator(BaseOperator):

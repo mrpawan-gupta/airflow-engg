@@ -2,7 +2,7 @@ import datetime
 import pytz
 import airflow
 from airflow.models import Variable
-from airflow.operators.python_operator import PythonOperator
+from airflow.operators.python import PythonOperator
 
 from common.operators.mysql_to_ch import MySQLToClickHouseOperator
 from common.constants import (
