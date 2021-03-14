@@ -20,8 +20,8 @@ default_args = {
 
 dag = airflow.DAG(
     "test_celery",
-    schedule_interval='*/2 * * * *',
-    dagrun_timeout=timedelta(minutes=7),
+    schedule_interval='*/15 * * * *',
+    dagrun_timeout=timedelta(minutes=12),
     default_args=default_args,
 )
 
