@@ -1,5 +1,6 @@
-apache-airflow[mysql,celery,crypto,google_auth]==1.10.10
-ipython==7.15.0
+apache-airflow[mysql,celery,crypto,google_auth,elasticsearch]==2.0.1
+apache-airflow-providers-amazon==1.2.0
 Flask-Bcrypt==0.7.1
 airflow-clickhouse-plugin==0.5.7.post1
-ipdb==0.13.3
+ipython==7.21.0
+ipdb==0.13.6
