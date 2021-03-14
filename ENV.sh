@@ -1,3 +1,4 @@
+# export LDFLAGS=-L/usr/local/opt/openssl/lib
 export PROJECT_ROOT="/Users/tohidurrahaman/work/up/projects/taskflow"
 export PYTHONPATH="${PYTHONPATH}:${PROJECT_ROOT}"
 
