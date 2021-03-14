@@ -1,8 +1,15 @@
+import logging
 from datetime import datetime, timedelta
+from hashlib import sha256
 
 from airflow_clickhouse_plugin.hooks import ClickHouseHook
+from elasticsearch.helpers import bulk
+from elasticsearch_dsl import connections
 
 from common.constants import CH_CONN_ID
+
+
+logger = logging.getLogger(__name__)
 
 
 def get_timestamp_from_ch(query, parameters=None):
@@ -16,3 +23,37 @@ def get_timestamp_from_ch(query, parameters=None):
         return datetime.now() - timedelta(minutes=20)
 
     return val
+
+
+es_conn = None
+
+
+def get_es_conn():
+    global es_conn
+    if es_conn is None:
+        es_conn = connections.create_connection(hosts=["localhost:9200"],
+                                                timeout=30, max_retries=2)
+    return es_conn
+
+
+def is_es_up() -> bool:
+    _es_conn = get_es_conn()
+    return _es_conn.cluster.health().get('status', False)
+
+
+def get_sha256_hash(msg: str) -> str:
+    return sha256(msg.encode("utf-8")).hexdigest()
+
+
+def ingest_in_bulk(data, get_doc):
+    result = []
+    for obj in data:
+        try:
+            doc_dict = get_doc(obj).to_dict(include_meta=True)
+            result.append(doc_dict)
+        except Exception as ex:
+            logger.info(f"err_doc_dict_fetch, error={str(ex)}, obj_id={obj.pk}")
+    s_time = datetime.utcnow()
+    logger.info(f"processing_bulk_ingest, rqst_strt_time={s_time}")
+    bulk(get_es_conn(), result)
+    logger.info(f"processing_bulk_done, time_taken={(datetime.utcnow() - s_time).total_seconds()}")
