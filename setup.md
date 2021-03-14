@@ -118,20 +118,29 @@ print(fernet_key.decode())
     - cd /opt/urbanpiper/taskflow
     - source /opt/urbanpiper/taskflow/ENV.sh
     - Run the below python command
-    ```
-    import airflow
-    from airflow import models, settings
-    from airflow.contrib.auth.backends.password_auth import PasswordUser
-    user = PasswordUser(models.User())
-    user.username = 'new_user_name'
-    user.email = 'new_user_email@example.com'
-    user.password = 'set_the_password'
-    session = settings.Session()
-    session.add(user)
-    session.commit()
-    session.close()
-    exit()
-    ```
+      ```
+        import airflow
+        from airflow import models, settings
+        from airflow.contrib.auth.backends.password_auth import PasswordUser
+        user = PasswordUser(models.User())
+        user.username = 'new_user_name'
+        user.email = 'new_user_email@example.com'
+        user.password = 'set_the_password'
+        session = settings.Session()
+        session.add(user)
+        session.commit()
+        session.close()
+        exit()
+      ```
+    - Admin user
+      ```
+      airflow users create \
+        --username admin \
+        --firstname Peter \
+        --lastname Parker \
+        --role Admin \
+        --email spiderman@superhero.org
+      ```
  
 - Configure SSH Access of CH server from Airflow server
     - Don't forget open 22 port for Airflow server in AWS security group

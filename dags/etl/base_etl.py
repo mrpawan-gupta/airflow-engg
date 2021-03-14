@@ -62,7 +62,7 @@ def create_dag_tasks(dag, etl_type, etl_info, batch_size=None):
         batch_size=batch_size,
         mutable=etl_info.get("mutable", False),
         for_update=False,
-        provide_context=True,
+        # provide_context=True, # invalid as per 2.0.1
         dag=dag
     )
 

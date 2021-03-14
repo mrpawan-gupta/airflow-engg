@@ -1,4 +1,4 @@
-export PROJECT_ROOT="/Users/tohidurrahaman/work/up/taskflow"
+export PROJECT_ROOT="/Users/tohidurrahaman/work/up/projects/taskflow"
 export PYTHONPATH="${PYTHONPATH}:${PROJECT_ROOT}"
 
 export AF_MYSQL_HOST="localhost"
@@ -31,6 +31,13 @@ export AIRFLOW_HOME="$PROJECT_ROOT"
 export AIRFLOW__CORE__FERNET_KEY="SXiW9KzOpzumgkce8FzhXiMhkcOGCAJp_vLq4phZICQ="
 export AIRFLOW__CORE__SQL_ALCHEMY_CONN="mysql://$AF_MYSQL_USER:$AF_MYSQL_PASS@$AF_MYSQL_HOST:$AF_MYSQL_PORT/$AF_MYSQL_DB"
 export AIRFLOW_CONN_CH_DEFAULT="clickhouse://$CH_USER:$CH_PASS@$CH_SERVER_IP:9000/default"
+
+# DAG AND Log folder location
+export AIRFLOW__CORE__DAGS_FOLDER="$AIRFLOW_HOME/dags"
+export AIRFLOW__CORE__PLUGINS_FOLDER="$AIRFLOW_HOME/plugins"
+export AIRFLOW__LOGGING__BASE_LOG_FOLDER="$AIRFLOW_HOME/logs"
+export AIRFLOW__LOGGING__DAG_PROCESSOR_MANAGER_LOG_LOCATION="$AIRFLOW_HOME/logs/dag_processor_manager/dag_processor_manager.log"
+export AIRFLOW__LOGGING__CHILD_PROCESS_LOG_DIRECTORY="$AIRFLOW_HOME/logs/scheduler"
 
 # Web
 export AIRFLOW__WEBSERVER__AUTH_BACKEND="airflow.contrib.auth.backends.google_auth"
