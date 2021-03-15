@@ -28,6 +28,8 @@ dag = airflow.DAG(
     schedule_interval='*/7 * * * *',
     dagrun_timeout=timedelta(minutes=5),
     default_args=default_args,
+    max_active_runs=1,
+    catchup=False
 )
 
 
@@ -56,7 +58,7 @@ def sqs_to_es(**context):
                 except Exception as ex:
                     logger.info(f"error parsing sqs json - {ex}")
 
-            if msg_body_list < 0:
+            if len(msg_body_list) < 10:
                 empty_msg = True
                 break
 
@@ -64,7 +66,8 @@ def sqs_to_es(**context):
             ingest_in_bulk(msg_json_list, ExtRqstLogDoc.get_doc)
 
         if len(msg_entities) > 0:
-            result = sqs_conn.delete_message_batch(QueueUrl=queue_url, Entries=msg_entities.values())
+            result = sqs_conn.delete_message_batch(QueueUrl=queue_url,
+                                                   Entries=[i for i in msg_entities.values()])
             if 'Successful' not in result:
                 raise AirflowException("unable to delete sqs messages")
 
