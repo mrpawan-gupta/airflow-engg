@@ -13,12 +13,12 @@ logger = logging.getLogger(__name__)
 class ExtRqstLogDoc(Document):
     created = Date()
     biz_id = Integer()
-    rqst_url = Keyword()
-    rqst_body = Keyword()
+    request_url = Keyword()
+    request_body = Keyword()
     purpose = Keyword()
     purpose_id = Keyword()
-    resp_status_code = Keyword()
-    resp_body = Keyword()
+    response_status_code = Keyword()
+    response_body = Keyword()
     elapsed_time = Integer()
 
     class Index:
@@ -37,12 +37,12 @@ class ExtRqstLogDoc(Document):
             meta={"id": id_hash},
             created=datetime.strptime(data["created"], "%Y-%m-%d %H:%M:%S"),
             biz_id=data["biz_id"],
-            rqst_url=data["rqst_url"],
-            rqst_body=data["rqst_body"],
+            request_url=data.get("request_url", ""),
+            request_body=data.get("request_body", ""),
             purpose=data["purpose"],
             purpose_id=data["purpose_id"],
-            resp_status_code=data["resp_status_code"],
-            resp_body=data["resp_body"],
+            response_status_code=data.get("response_status_code", ""),
+            response_body=data.get("response_body", ""),
             elapsed_time=data["elapsed_time"]
         )
 

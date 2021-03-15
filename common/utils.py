@@ -52,7 +52,8 @@ def ingest_in_bulk(data, get_doc):
             doc_dict = get_doc(obj).to_dict(include_meta=True)
             result.append(doc_dict)
         except Exception as ex:
-            logger.info(f"err_doc_dict_fetch, error={str(ex)}, obj_id={obj.pk}")
+            logger.info(f"err_doc_dict_fetch, error={str(ex)}, obj={obj}")
+
     s_time = datetime.utcnow()
     logger.info(f"processing_bulk_ingest, rqst_strt_time={s_time}")
     bulk(get_es_conn(), result)

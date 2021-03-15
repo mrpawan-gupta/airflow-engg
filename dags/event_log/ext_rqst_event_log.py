@@ -38,35 +38,35 @@ def sqs_to_es(**context):
     processed_msgs = 0
     empty_msg = False
 
-    while processed_msgs < 5001 or not empty_msg:
-        msgs_json = []
+    while processed_msgs < 5001 and not empty_msg:
+        msg_json_list = []
+        msg_entities = {}
+
         for i in range(50):
             msgs = sqs_conn.receive_message(QueueUrl=queue_url,
                                             MaxNumberOfMessages=10, WaitTimeSeconds=5)
-            if "Messages" in msgs and msgs["Messages"]:
-                for msg in msgs["Messages"]:
-                    msg_entities = []
-                    try:
-                        msg_body = msg["Body"]
-                        msg_json = json.loads(msg_body)
-                        msgs_json.append(msg_json)
-                        msg_entities.append(
-                            {'Id': msg['MessageId'],
-                             'ReceiptHandle': msg['ReceiptHandle']}
-                        )
+            msg_body_list = msgs.get("Messages", [])
+            for msg in msg_body_list:
+                try:
+                    msg_body = msg["Body"]
+                    msg_json = json.loads(msg_body)
+                    msg_json_list.append(msg_json)
+                    msg_entities[msg['MessageId']] = {'Id': msg['MessageId'],
+                                                      'ReceiptHandle': msg['ReceiptHandle']}
+                except Exception as ex:
+                    logger.info(f"error parsing sqs json - {ex}")
 
-                    except Exception as ex:
-                        logger.info(f"error parsing sqs json - {ex}")
-
-                    if len(msg_entities) > 0:
-                        result = sqs_conn.delete_message_batch(QueueUrl=queue_url, Entries=msg_entities)
-                        if 'Successful' in result:
-                            raise AirflowException("unable to delete sqs messages")
-            else:
+            if msg_body_list < 0:
                 empty_msg = True
                 break
 
-        ingest_in_bulk(msgs_json, ExtRqstLogDoc.get_doc)
+        if len(msg_json_list) > 0:
+            ingest_in_bulk(msg_json_list, ExtRqstLogDoc.get_doc)
+
+        if len(msg_entities) > 0:
+            result = sqs_conn.delete_message_batch(QueueUrl=queue_url, Entries=msg_entities.values())
+            if 'Successful' not in result:
+                raise AirflowException("unable to delete sqs messages")
 
 
 sqs_to_es_task = PythonOperator(
