@@ -58,7 +58,7 @@ def sqs_to_es(**context):
                 except Exception as ex:
                     logger.info(f"error parsing sqs json - {ex}")
 
-            if len(msg_body_list) < 10:
+            if len(msg_body_list) == 0:
                 empty_msg = True
                 break
 
