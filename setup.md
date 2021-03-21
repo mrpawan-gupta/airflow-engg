@@ -61,8 +61,8 @@ print(fernet_key.decode())
         - `FLUSH PRIVILEGES;`
             - To reload the grant tables and put new changes into effect.
         - mysql -u root -p
-        - `CREATE USER 'upuser'@'localhost' IDENTIFIED BY 'password';`
-        - `GRANT ALL PRIVILEGES ON *.* TO 'upuser'@'localhost' WITH GRANT OPTION;`
+        - `CREATE USER 'airflow'@'%' IDENTIFIED BY 'changeme';`
+        - `GRANT ALL PRIVILEGES ON *.* TO 'airflow'@'%' WITH GRANT OPTION;`
         - `FLUSH PRIVILEGES;`
 
     - Allow 3306 port on server and allow remote login if you need it.
@@ -78,7 +78,7 @@ print(fernet_key.decode())
     - `sudo apt install rabbitmq-server`
 
 - SetUp
-    - `sudo rabbitmqctl add_user urbanpiper urbanpiper`
+    - `sudo rabbitmqctl add_user urbanpiper changeme`
     - `sudo rabbitmqctl add_vhost uphost`
     - `sudo rabbitmqctl set_permissions -p uphost urbanpiper ".*" ".*" ".*"`  
 
@@ -135,11 +135,11 @@ print(fernet_key.decode())
     - Admin user
       ```
       airflow users create \
-        --username admin \
-        --firstname Peter \
-        --lastname Parker \
+        --username tohi \
+        --firstname Tohidur \
+        --lastname Rahaman \
         --role Admin \
-        --email spiderman@superhero.org
+        --email tohidur@urbanpiper.com
       ```
  
 - Configure SSH Access of CH server from Airflow server

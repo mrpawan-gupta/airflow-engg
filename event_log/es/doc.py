@@ -2,7 +2,7 @@ import logging
 import json
 from datetime import datetime
 
-from elasticsearch_dsl import (Document, Date, Keyword, Integer)
+from elasticsearch_dsl import (Document, Date, Keyword, Integer, Float, Text)
 
 from common.utils import get_sha256_hash
 
@@ -14,12 +14,12 @@ class ExtRqstLogDoc(Document):
     created = Date()
     biz_id = Integer()
     request_url = Keyword()
-    request_body = Keyword()
+    request_body = Text()
     purpose = Keyword()
     purpose_id = Keyword()
-    response_status_code = Keyword()
-    response_body = Keyword()
-    elapsed_time = Integer()
+    response_status_code = Integer()
+    response_body = Text()
+    elapsed_time = Float()
 
     class Index:
         name = 'ext_rqst_log'

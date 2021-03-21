@@ -7,7 +7,7 @@ from airflow.exceptions import AirflowException
 from airflow.operators.python import PythonOperator
 from airflow.providers.amazon.aws.hooks.sqs import SQSHook
 
-from common.utils import ingest_in_bulk
+from common.utils import ingest_in_bulk, chunks
 from event_log.es.doc import ExtRqstLogDoc
 
 
@@ -25,8 +25,8 @@ default_args = {
 
 dag = airflow.DAG(
     "ext_rqst_event_log",
-    schedule_interval='*/7 * * * *',
-    dagrun_timeout=timedelta(minutes=5),
+    schedule_interval='*/2 * * * *',
+    dagrun_timeout=timedelta(minutes=2),
     default_args=default_args,
     max_active_runs=1,
     catchup=False
@@ -66,10 +66,10 @@ def sqs_to_es(**context):
             ingest_in_bulk(msg_json_list, ExtRqstLogDoc.get_doc)
 
         if len(msg_entities) > 0:
-            result = sqs_conn.delete_message_batch(QueueUrl=queue_url,
-                                                   Entries=[i for i in msg_entities.values()])
-            if 'Successful' not in result:
-                raise AirflowException("unable to delete sqs messages")
+            for chunk in chunks(list(msg_entities.values()), size=10):
+                result = sqs_conn.delete_message_batch(QueueUrl=queue_url, Entries=chunk)
+                if 'Successful' not in result:
+                    raise AirflowException("unable to delete sqs messages")
 
 
 sqs_to_es_task = PythonOperator(

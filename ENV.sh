@@ -1,5 +1,5 @@
 # export LDFLAGS=-L/usr/local/opt/openssl/lib
-export PROJECT_ROOT="/Users/tohidurrahaman/work/up/projects/taskflow"
+export PROJECT_ROOT="/opt/urbanpiper/taskflow/"
 export PYTHONPATH="${PYTHONPATH}:${PROJECT_ROOT}"
 
 export AF_MYSQL_HOST="localhost"
@@ -19,8 +19,6 @@ export DATA_FILES_SUFFIX="-data-files.txt"
 
 export CH_SERVER_STORAGE="/mnt/ebs_gp2_2/etl"
 export CH_SERVER_IP="54.169.103.206"
-
-export CH_PASS="localhost"
 export CH_USER="default"
 export CH_PASS="Up123pU"
 
@@ -47,3 +45,7 @@ export AIRFLOW__WEBSERVER__AUTH_BACKEND="airflow.contrib.auth.backends.google_au
 export IS_GOOGLE_AUTH="False"
 export GOOGLE_KEY="google_client_id"
 export GOOGLE_SECRET_KEY="google_client_secret"
+
+# Celery
+export AIRFLOW__CELERY__BROKER_URL="amqp://urbanpiper:urbanpiper@localhost:5672/uphost"
+export AIRFLOW__CELERY__RESULT_BACKEND="db+mysql://$AF_MYSQL_USER:$AF_MYSQL_PASS@$AF_MYSQL_HOST:$AF_MYSQL_PORT/$AF_MYSQL_DB"

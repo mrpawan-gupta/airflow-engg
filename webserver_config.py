@@ -49,7 +49,7 @@ if eval(os.environ.get("IS_GOOGLE_AUTH", 'False')):
 else:
     AUTH_TYPE = AUTH_DB
 
-GOOGLE_KEY = os.environ.get("GOOGLE_SECRET_KEY", "")
+GOOGLE_KEY = os.environ.get("GOOGLE_KEY", "")
 GOOGLE_SECRET_KEY = os.environ.get("GOOGLE_SECRET_KEY")
 
 # Uncomment to setup Full admin role name

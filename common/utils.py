@@ -1,6 +1,7 @@
 import logging
 from datetime import datetime, timedelta
 from hashlib import sha256
+from itertools import islice
 
 from airflow_clickhouse_plugin.hooks import ClickHouseHook
 from elasticsearch.helpers import bulk
@@ -10,6 +11,11 @@ from common.constants import CH_CONN_ID
 
 
 logger = logging.getLogger(__name__)
+
+
+def chunks(l, size=25):
+    for i in range(0, len(l), size):
+        yield l[i:i + size]
 
 
 def get_timestamp_from_ch(query, parameters=None):

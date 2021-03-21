@@ -20,8 +20,8 @@ default_args = {
 
 dag = airflow.DAG(
     "test_celery",
-    schedule_interval='*/15 * * * *',
-    dagrun_timeout=timedelta(minutes=12),
+    schedule_interval='*/1 * * * *',
+    dagrun_timeout=timedelta(minutes=1),
     default_args=default_args,
 )
 
@@ -39,7 +39,7 @@ setup_task = PythonOperator(
 
 
 def test_func1(**context):
-    for i in range(20):
+    for i in range(5):
         time.sleep(i)
         logger.info(f"{i} sec passed on func 1")
 
@@ -53,7 +53,7 @@ func1_task = PythonOperator(
 
 
 def test_func2(**context):
-    for i in range(30):
+    for i in range(5):
         time.sleep(i)
         logger.info(f"{i} sec passed on func 2")
 
