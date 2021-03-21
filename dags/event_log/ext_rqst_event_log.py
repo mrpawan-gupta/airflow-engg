@@ -17,9 +17,9 @@ default_args = {
 dag = airflow.DAG(
     "ext_rqst_event_log",
     schedule_interval='*/2 * * * *',
-    dagrun_timeout=timedelta(minutes=2),
+    dagrun_timeout=timedelta(minutes=15),
     default_args=default_args,
-    max_active_runs=2,
+    max_active_runs=3,
     catchup=False
 )
 
@@ -27,6 +27,5 @@ sqs_to_es_task = SQSToES(
     task_id="event_log_ext_rqst",
     aws_conn_id=AWS_CONN_ID,
     queue_url_var=VAR_EVENT_LOG_QUEUE_URL,
-    provide_context=True,
     dag=dag
 )

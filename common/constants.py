@@ -5,6 +5,9 @@ S3_CONN_ID = "s3_conn"
 SSH_CH_SERVER_CONN_ID = "ssh_ch_server_conn"
 AWS_CONN_ID = "aws_default"
 
+# Temporary! Connection maintained as var
+VAR_ES_CONN = "es_conn"
+
 
 # VARIABLES
 VAR_ETL_SQL_PATH = "etl_sql_path"

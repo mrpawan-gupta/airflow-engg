@@ -1,13 +1,15 @@
+import codecs
 import logging
 from datetime import datetime, timedelta
 from hashlib import sha256
 from itertools import islice
 
+from airflow.models import Variable
 from airflow_clickhouse_plugin.hooks import ClickHouseHook
 from elasticsearch.helpers import bulk
 from elasticsearch_dsl import connections
 
-from common.constants import CH_CONN_ID
+from common.constants import CH_CONN_ID, VAR_ES_CONN
 
 
 logger = logging.getLogger(__name__)
@@ -16,6 +18,26 @@ logger = logging.getLogger(__name__)
 def chunks(l, size=25):
     for i in range(0, len(l), size):
         yield l[i:i + size]
+
+
+def compress_str(data):
+    return codecs.decode(
+        codecs.encode(
+            codecs.encode(bytes(data), "zip"),
+            "base64"
+        ),
+        "utf8"
+    )
+
+
+def decompress_str(data):
+    return codecs.decode(
+        codecs.decode(
+            codecs.encode(data, 'utf8'),
+            'base64'
+        ),
+        'zip'
+    )
 
 
 def get_timestamp_from_ch(query, parameters=None):
@@ -36,9 +58,10 @@ es_conn = None
 
 def get_es_conn():
     global es_conn
+    conn_str = Variable.get(VAR_ES_CONN)
     if es_conn is None:
-        es_conn = connections.create_connection(hosts=["localhost:9200"],
-                                                timeout=30, max_retries=2)
+        es_conn = connections.create_connection(hosts=[conn_str],
+                                                timeout=30, max_retries=3)
     return es_conn
 
 

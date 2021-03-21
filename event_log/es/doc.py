@@ -24,7 +24,7 @@ class ExtRqstLogDoc(Document):
     class Index:
         name = 'ext_rqst_log'
         settings = {
-            "number_of_shards": 5,
+            "number_of_shards": 6,
             "number_of_replicas": 0,
             "index.refresh_interval": "30s"
         }

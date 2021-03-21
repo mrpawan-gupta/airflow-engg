@@ -1,3 +1,4 @@
+import codecs
 import json
 import logging
 from datetime import timedelta
@@ -6,8 +7,11 @@ from airflow.exceptions import AirflowException
 from airflow.models import BaseOperator, Variable
 from airflow.providers.amazon.aws.hooks.sqs import SQSHook
 
-from common.utils import ingest_in_bulk, chunks
+from common.utils import ingest_in_bulk, chunks, decompress_str
 from event_log.es.doc import ExtRqstLogDoc
+
+
+logger = logging.getLogger(__name__)
 
 
 class SQSToES(BaseOperator):
@@ -35,26 +39,27 @@ class SQSToES(BaseOperator):
             msg_to_index = {}
             msg_entities = {}
 
-            for i in range(50):
+            for i in range(40):
                 sqs_msg_resp = sqs_conn.receive_message(QueueUrl=self.queue_url,
                                                         MaxNumberOfMessages=10,
-                                                        WaitTimeSeconds=7)
+                                                        WaitTimeSeconds=5)
                 msgs = sqs_msg_resp.get("Messages", [])
                 for msg in msgs:
                     try:
                         msg_id = msg['MessageId']
                         receipt_handle = msg['ReceiptHandle']
-                        msg_body = json.loads(msg["Body"])
+                        msg_body = json.loads(decompress_str(msg["Body"]))
                         msg_to_index[msg_id] = msg_body
                         msg_entities[msg_id] = {'Id': msg_id, 'ReceiptHandle': receipt_handle}
                     except KeyError as ex:
                         pass
 
-                if len(msg_to_index) == 0 and empty_check >= empty_check_max:
-                    break
-                else:
-                    empty_check += 1
-                    continue
+                if len(msg_to_index) == 0:
+                    if empty_check < empty_check_max:
+                        empty_check += 1
+                        continue
+                    else:
+                        break
 
             if len(msg_to_index) > 0:
                 ingest_in_bulk(msg_to_index.values(), ExtRqstLogDoc.get_doc)
@@ -64,3 +69,6 @@ class SQSToES(BaseOperator):
                     result = sqs_conn.delete_message_batch(QueueUrl=self.queue_url, Entries=chunk)
                     if 'Successful' not in result:
                         raise AirflowException("unable to delete sqs messages")
+
+            processed_msgs += len(msg_entities)
+            logger.info(f"processed_msgs: {processed_msgs}")
