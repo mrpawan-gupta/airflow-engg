@@ -3,11 +3,13 @@ CH_CONN_ID = "ch_default"
 MYSQL_CONN_ID = "mysql_default"
 S3_CONN_ID = "s3_conn"
 SSH_CH_SERVER_CONN_ID = "ssh_ch_server_conn"
+AWS_CONN_ID = "aws_default"
 
 
 # VARIABLES
 VAR_ETL_SQL_PATH = "etl_sql_path"
 VAR_LAST_ETL_TIME = 'last_etl_time'
+VAR_EVENT_LOG_QUEUE_URL = "event_log_queue_url"
 
 
 # ETL
