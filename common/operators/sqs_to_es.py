@@ -35,7 +35,7 @@ class SQSToES(BaseOperator):
         empty_check = 0
         empty_check_max = 2
 
-        while processed_msgs < 5001 and empty_check < empty_check_max:
+        while processed_msgs < 15001 and empty_check < empty_check_max:
             msg_to_index = {}
             msg_entities = {}
 

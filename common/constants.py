@@ -13,7 +13,7 @@ VAR_ES_CONN = "es_conn"
 VAR_ETL_SQL_PATH = "etl_sql_path"
 VAR_LAST_ETL_TIME = 'last_etl_time'
 VAR_EVENT_LOG_QUEUE_URL = "event_log_queue_url"
-VAR_EVENT_LOG_DLT_QUEUE_URL = "event_log_dlt_queue_url"
+VAR_EVENT_LOG_DL_QUEUE_URL = "event_log_dl_queue_url"
 
 
 # ETL
@@ -33,7 +33,7 @@ ETL_TYPE_WALLET_TXN = "wallet_txn"
 ETL_TYPE_POINTS_TXN = "points_txn"
 
 
-# CLICK HOUSE
+# Click House Tables
 CH_TABLE_BIZ_LOCATIONS = 'default.biz_locations'
 CH_TABLE_EXT_RQST_LOG = 'default.externalsystemrequestlog'
 CH_TABLE_FEEDBACK = 'default.feedback'

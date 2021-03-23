@@ -4,7 +4,7 @@ from datetime import datetime
 
 from elasticsearch_dsl import (Document, Date, Keyword, Integer, Float, Text)
 
-from common.utils import get_sha256_hash
+from common.utils import get_md5_hash
 
 
 logger = logging.getLogger(__name__)
@@ -48,4 +48,4 @@ class ExtRqstLogDoc(Document):
 
     @staticmethod
     def get_id(msg: str) -> str:
-        return get_sha256_hash(msg)
+        return get_md5_hash(msg)

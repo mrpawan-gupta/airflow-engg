@@ -1,7 +1,7 @@
 import codecs
 import logging
 from datetime import datetime, timedelta
-from hashlib import sha256
+from hashlib import md5
 from itertools import islice
 
 from airflow.models import Variable
@@ -70,8 +70,8 @@ def is_es_up() -> bool:
     return _es_conn.cluster.health().get('status', False)
 
 
-def get_sha256_hash(msg: str) -> str:
-    return sha256(msg.encode("utf-8")).hexdigest()
+def get_md5_hash(msg: str) -> str:
+    return md5(msg.encode("utf-8")).hexdigest()
 
 
 def ingest_in_bulk(data, get_doc):
