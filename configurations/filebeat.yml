@@ -1,0 +1,35 @@
+filebeat.inputs:
+- type: log
+  enabled: true
+  paths:
+    - /opt/urbanpiper/logs/airflow_worker.log
+
+  fields:
+    up-server: "tfw1"
+    up-env: "tf"
+
+  fields_under_root: true
+
+  max_bytes: 20485760
+
+  multiline.pattern: '^((\[?)[0-9]{4}-[0-9]{2}-[0-9]{2}|{"asc| -|-|\[task|  \.|)'
+  multiline.negate: true
+  multiline.match: after
+
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+name: taskflow
+
+output.redis:
+  hosts: ["logs-redis.urbanpiper.com"]
+  bulk_max_size: 10240
+  worker: 2
+  password: "Up12pU"
+  key: "filebeat"
+  db: 11
+  timeout: 5
+
+monitoring:
+  enabled: false
