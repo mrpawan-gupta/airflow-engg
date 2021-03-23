@@ -49,3 +49,6 @@ export GOOGLE_SECRET_KEY="google_client_secret"
 # Celery
 export AIRFLOW__CELERY__BROKER_URL="amqp://urbanpiper:urbanpiper@localhost:5672/uphost"
 export AIRFLOW__CELERY__RESULT_BACKEND="db+mysql://$AF_MYSQL_USER:$AF_MYSQL_PASS@$AF_MYSQL_HOST:$AF_MYSQL_PORT/$AF_MYSQL_DB"
+
+# Elasticsearch
+export AIRFLOW__ELASTICSEARCH__HOST="http://localhost:9200"

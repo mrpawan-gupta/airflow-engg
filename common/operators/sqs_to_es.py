@@ -33,7 +33,7 @@ class SQSToES(BaseOperator):
 
         processed_msgs = 0
         empty_check = 0
-        empty_check_max = 3
+        empty_check_max = 2
 
         while processed_msgs < 5001 and empty_check < empty_check_max:
             msg_to_index = {}
@@ -54,7 +54,7 @@ class SQSToES(BaseOperator):
                     except KeyError as ex:
                         pass
 
-                if len(msg_to_index) == 0:
+                if len(msgs) < 4:
                     if empty_check < empty_check_max:
                         empty_check += 1
                         continue
