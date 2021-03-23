@@ -16,7 +16,7 @@ default_args = {
 
 dag = airflow.DAG(
     "ext_rqst_event_log",
-    schedule_interval='*/2 * * * *',
+    schedule_interval='*/1 * * * *',
     dagrun_timeout=timedelta(minutes=15),
     default_args=default_args,
     max_active_runs=3,
