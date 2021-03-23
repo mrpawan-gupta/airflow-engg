@@ -54,7 +54,7 @@ class SQSToES(BaseOperator):
                     except KeyError as ex:
                         pass
 
-                if len(msgs) < 4:
+                if len(msgs) <= 2:
                     if empty_check < empty_check_max:
                         empty_check += 1
                         continue

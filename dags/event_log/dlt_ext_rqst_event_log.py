@@ -2,7 +2,7 @@ from datetime import timedelta
 import airflow
 
 from common.operators.sqs_to_es import SQSToES
-from common.constants import AWS_CONN_ID, VAR_EVENT_LOG_QUEUE_URL
+from common.constants import AWS_CONN_ID, VAR_EVENT_LOG_DLT_QUEUE_URL
 
 
 default_args = {
@@ -26,6 +26,6 @@ dag = airflow.DAG(
 sqs_to_es_task = SQSToES(
     task_id="event_log_dlt_ext_rqst",
     aws_conn_id=AWS_CONN_ID,
-    queue_url_var=VAR_EVENT_LOG_QUEUE_URL,
+    queue_url_var=VAR_EVENT_LOG_DLT_QUEUE_URL,
     dag=dag
 )
