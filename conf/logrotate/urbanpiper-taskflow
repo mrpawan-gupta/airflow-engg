@@ -1,0 +1,11 @@
+/opt/urbanpiper/logs/*.log  {
+  daily
+  rotate 5
+  su root root
+  dateext
+  copytruncate
+  compress
+  missingok
+  notifempty
+  extension gz
+}
