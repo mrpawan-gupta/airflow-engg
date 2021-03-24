@@ -52,7 +52,7 @@ class SQSToES(BaseOperator):
                         msg_to_index[msg_id] = msg_body
                         msg_entities[msg_id] = {'Id': msg_id, 'ReceiptHandle': receipt_handle}
                     except KeyError as ex:
-                        pass
+                        logger.error(f"ex_sqs_queue_process_error: {str(ex)}, msg: {msg}")
 
                 if len(msgs) <= 2:
                     if empty_check < empty_check_max:
