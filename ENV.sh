@@ -1,5 +1,5 @@
 # export LDFLAGS=-L/usr/local/opt/openssl/lib
-export PROJECT_ROOT="/Users/tohidurrahaman/work/up/projects/taskflow"
+export PROJECT_ROOT="/opt/urbanpiper/taskflow/"
 export PYTHONPATH="${PYTHONPATH}:${PROJECT_ROOT}"
 
 export AF_MYSQL_HOST="localhost"
