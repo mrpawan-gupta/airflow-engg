@@ -1,6 +1,6 @@
 import logging
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from elasticsearch_dsl import (Document, Date, Keyword, Integer, Float, Text)
 
@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 class ExtRqstLogDoc(Document):
     created = Date()
     biz_id = Integer()
+    biz_name = Keyword()
     request_url = Keyword()
     request_body = Text()
     purpose = Keyword()
@@ -20,11 +21,12 @@ class ExtRqstLogDoc(Document):
     response_status_code = Integer()
     response_body = Text()
     elapsed_time = Float()
+    attempt = Integer()
 
     class Index:
-        name = 'ext_rqst_log'
+        name = f'ext_rqst_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
         settings = {
-            "number_of_shards": 6,
+            "number_of_shards": 7,
             "number_of_replicas": 0,
             "index.refresh_interval": "30s"
         }
@@ -37,13 +39,15 @@ class ExtRqstLogDoc(Document):
             meta={"id": id_hash},
             created=datetime.strptime(data["created"], "%Y-%m-%d %H:%M:%S"),
             biz_id=data["biz_id"],
+            biz_name=data.get("biz_name", "NA"),
             request_url=data.get("request_url", ""),
             request_body=data.get("request_body", ""),
             purpose=data["purpose"],
             purpose_id=data["purpose_id"],
             response_status_code=data.get("response_status_code", ""),
             response_body=data.get("response_body", ""),
-            elapsed_time=data["elapsed_time"]
+            elapsed_time=data["elapsed_time"],
+            attempt=data.get("attempt", 0)
         )
 
     @staticmethod
