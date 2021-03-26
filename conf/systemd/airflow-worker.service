@@ -1,7 +1,6 @@
 [Unit]
 Description=Airflow celery worker daemon
-After=network.target mysql.service rabbitmq-server.service
-Wants=mysql.service rabbitmq-server.service
+After=network.target
 
 [Service]
 User=ubuntu
@@ -10,8 +9,11 @@ Type=simple
 ExecStart=/opt/urbanpiper/taskflow/bin/worker.sh
 Restart=on-failure
 RestartSec=10s
-StandardOutput=file:/opt/urbanpiper/logs/airflow_worker.log
-StandardError=file:/opt/urbanpiper/logs/airflow_worker_err.log
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=airflow-worker
 
 [Install]
 WantedBy=multi-user.target
+
+# After this configure rsyslog

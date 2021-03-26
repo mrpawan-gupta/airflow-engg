@@ -10,8 +10,11 @@ Type=simple
 ExecStart=/opt/urbanpiper/taskflow/bin/scheduler.sh
 Restart=always
 RestartSec=5s
-StandardOutput=file:/opt/urbanpiper/logs/airflow_scheduler.log
-StandardError=file:/opt/urbanpiper/logs/airflow_scheduler_err.log
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=airflow-scheduler
 
 [Install]
 WantedBy=multi-user.target
+
+# After this configure rsyslog
