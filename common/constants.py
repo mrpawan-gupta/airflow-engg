@@ -17,7 +17,7 @@ VAR_EVENT_LOG_DL_QUEUE_URL = "event_log_dl_queue_url"
 
 
 # ETL
-ETL_BATCH_SIZE = 2000
+ETL_BATCH_SIZE = 5000
 
 # ETL TYPES
 ETL_TYPE_BIZ_LOCATIONS = "biz_locations"
