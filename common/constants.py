@@ -13,6 +13,8 @@ VAR_ES_CONN = "es_conn"
 VAR_ETL_SQL_PATH = "etl_sql_path"
 VAR_LAST_ETL_TIME = 'last_etl_time'
 VAR_EVENT_LOG_QUEUE_URL = "event_log_queue_url"
+VAR_POS_INT_EVENT_LOG_QUEUE_URL = "pos_int_event_log_queue_url"
+VAR_STAGING_EVENT_LOG_QUEUE_URL = "staging_event_log_queue_url"
 VAR_EVENT_LOG_DL_QUEUE_URL = "event_log_dl_queue_url"
 
 

@@ -53,3 +53,31 @@ class ExtRqstLogDoc(Document):
     @staticmethod
     def get_id(msg: str) -> str:
         return get_md5_hash(msg)
+
+
+class PosIntExtRqstLogDoc(ExtRqstLogDoc):
+    class Index:
+        name = f'pos_int_ext_rqst_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
+        settings = ExtRqstLogDoc.Index.settings
+
+    @staticmethod
+    def get_doc(data: json) -> Document:
+        obj = ExtRqstLogDoc.get_doc(data)
+        id_hash = obj.meta.id
+        obj_payload = obj.to_dict()
+        obj_payload.update({"meta": id_hash})
+        return PosIntExtRqstLogDoc(**obj_payload)
+
+
+class StagingExtRqstLogDoc(ExtRqstLogDoc):
+    class Index:
+        name = f'staging_ext_rqst_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
+        settings = ExtRqstLogDoc.Index.settings
+
+    @staticmethod
+    def get_doc(data: json) -> Document:
+        obj = ExtRqstLogDoc.get_doc(data)
+        id_hash = obj.meta.id
+        obj_payload = obj.to_dict()
+        obj_payload.update({"meta": id_hash})
+        return StagingExtRqstLogDoc(**obj_payload)

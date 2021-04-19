@@ -8,7 +8,6 @@ from airflow.models import BaseOperator, Variable
 from airflow.providers.amazon.aws.hooks.sqs import SQSHook
 
 from common.utils import ingest_in_bulk, chunks, decompress_str
-from event_log.es.doc import ExtRqstLogDoc
 
 
 logger = logging.getLogger(__name__)
@@ -20,12 +19,14 @@ class SQSToES(BaseOperator):
     def __init__(self,
                  aws_conn_id,
                  queue_url_var,
+                 es_doc_class,
                  *args, **kwargs):
 
         super().__init__(*args, **kwargs)
 
         self.aws_conn_id = aws_conn_id
         self.queue_url = Variable.get(queue_url_var)
+        self.es_doc_class = es_doc_class
 
     def execute(self, context):
         sqs_hook = SQSHook(self.aws_conn_id)
@@ -62,7 +63,7 @@ class SQSToES(BaseOperator):
                         break
 
             if len(msg_to_index) > 0:
-                ingest_in_bulk(msg_to_index.values(), ExtRqstLogDoc.get_doc)
+                ingest_in_bulk(msg_to_index.values(), self.es_doc_class.get_doc)
 
             if len(msg_entities) > 0:
                 for chunk in chunks(list(msg_entities.values()), size=10):
