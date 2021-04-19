@@ -3,6 +3,7 @@ import airflow
 
 from common.operators.sqs_to_es import SQSToES
 from common.constants import AWS_CONN_ID, VAR_EVENT_LOG_DL_QUEUE_URL
+from event_log.es.doc import ExtRqstLogDoc
 
 
 default_args = {
@@ -27,5 +28,6 @@ sqs_to_es_task = SQSToES(
     task_id="event_log_dlq_ext_rqst",
     aws_conn_id=AWS_CONN_ID,
     queue_url_var=VAR_EVENT_LOG_DL_QUEUE_URL,
+    es_doc_class=ExtRqstLogDoc,
     dag=dag
 )
