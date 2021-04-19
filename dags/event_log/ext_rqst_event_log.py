@@ -54,7 +54,7 @@ pos_int_sqs_to_es_task = SQSToES(
 )
 
 staging_dag = airflow.DAG(
-    "pos_int_ext_rqst_event_log",
+    "staging_ext_rqst_event_log",
     schedule_interval='*/1 * * * *',
     dagrun_timeout=timedelta(minutes=15),
     default_args=default_args,
