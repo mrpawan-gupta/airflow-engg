@@ -65,7 +65,7 @@ class PosIntExtRqstLogDoc(ExtRqstLogDoc):
         obj = ExtRqstLogDoc.get_doc(data)
         id_hash = obj.meta.id
         obj_payload = obj.to_dict()
-        obj_payload.update({"meta": id_hash})
+        obj_payload.update({"meta": {"id": id_hash}})
         return PosIntExtRqstLogDoc(**obj_payload)
 
 
@@ -79,5 +79,5 @@ class StagingExtRqstLogDoc(ExtRqstLogDoc):
         obj = ExtRqstLogDoc.get_doc(data)
         id_hash = obj.meta.id
         obj_payload = obj.to_dict()
-        obj_payload.update({"meta": id_hash})
+        obj_payload.update({"meta": {"id": id_hash}})
         return StagingExtRqstLogDoc(**obj_payload)
