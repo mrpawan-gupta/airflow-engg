@@ -41,7 +41,7 @@ class ElasticToClickHouseOperator(BaseOperator):
         self.sql = sql
 
         self.ch_conn_id = ch_conn_id
-        # self.ch_hook = ClickHouseHook(ch_conn_id)
+        self.ch_hook = ClickHouseHook(ch_conn_id)
         self.ch_table = ch_table
 
         self.es_conn = get_es_conn()
@@ -50,38 +50,38 @@ class ElasticToClickHouseOperator(BaseOperator):
 
         self.batch_size = batch_size
 
-    def get_cleaned_records(self, start_dt, end_dt, offset):
+    def get_cleaned_records(self, start_dt, end_dt):
         s = Search(using=self.es_conn, index=self.es_index_pattern)
         s = s.filter('range', created={'gte': start_dt, 'lt': end_dt})
         s = s.sort('created')
         s = s.source(self.es_fields_ch_ordered)
 
         cleaned_records = []
-        records_processed = 0
-        while records_processed < self.batch_size:
-            es_records = s[offset:offset+1000].execute()
-            if len(es_records) == 0:
-                break
+        es_records = s[:].execute()
+        for r in es_records:
+            tmp = [r.meta.id]
+            r_dict = r.to_dict()
+            tmp += [r_dict.get(k, '') for k in self.es_fields_ch_ordered]
+            cleaned_records.append(tmp)
 
-            for r in es_records:
-                tmp = [r.meta.id]
-                r_dict = r.to_dict()
-                tmp += [r_dict[k] for k in self.es_fields_ch_ordered]
-                cleaned_records.append(tmp)
-
-            records_processed += len(es_records)
-
-        return cleaned_records, offset + records_processed
+        return cleaned_records
 
     def process(self, start_dt, end_dt):
-        offset = 0
-        while True:
-            records, offset = self.get_cleaned_records(start_dt, end_dt,  offset=offset)
+        interval = 2  # in minutes
+        cur_start = start_dt
+        while cur_start < end_dt:
+            cur_end = cur_start + datetime.timedelta(minutes=interval)
+            if cur_end > end_dt:
+                cur_end = end_dt
+
+            records, offset = self.get_cleaned_records(cur_start, cur_end)
             if len(records) == 0:
                 break
             insert_values = stringify_ch_insert_values(records)
             query = f"INSERT INTO {self.ch_table} VALUES {insert_values}"
             self.ch_hook.run(query)
+
+            cur_start = cur_end
 
     def execute(self, context):
         etl_meta = context['ti'].xcom_pull(task_ids='setup_task')

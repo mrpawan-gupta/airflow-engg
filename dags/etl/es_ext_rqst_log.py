@@ -29,7 +29,7 @@ def setup(**context):
         last_created_time_str = Variable.get(f"{ETL_TYPE_ES_EXT_RQST_LOG}_{VAR_LAST_ETL_TIME}")
     except KeyError:
         last_created_time_str = Variable.get(VAR_LAST_ETL_TIME)
-    last_created_time = datetime.datetime.strptime(last_created_time_str, '%Y-%m-%d %H:%M:%S')
+    last_created_time = datetime.strptime(last_created_time_str, '%Y-%m-%d %H:%M:%S')
 
     parameters["last_etl_time"] = last_created_time
     parameters['etl_start_time'] = etl_start_time
