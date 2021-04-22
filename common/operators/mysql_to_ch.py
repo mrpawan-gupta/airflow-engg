@@ -5,6 +5,8 @@ from airflow.models import BaseOperator
 from airflow.providers.mysql.hooks.mysql import MySqlHook
 from airflow_clickhouse_plugin.hooks import ClickHouseHook
 
+from ..utils import stringify_ch_insert_values
+
 
 class MySQLToClickHouseOperator(BaseOperator):
     template_fields = ('sql',)
@@ -111,46 +113,15 @@ class MySQLToClickHouseOperator(BaseOperator):
 
         return records, min_id, max_id
 
-    @staticmethod
-    def stringify_insert_values(records):
-        result = ""
-
-        count = 0
-        for rec in records:
-            row = []
-            for entry in rec:
-                val = entry
-                if isinstance(entry, (datetime.datetime, datetime.date)):
-                    val = str(entry)
-                if isinstance(entry, str):
-                    val = entry.replace('"', '').replace("'", "")
-                if isinstance(entry, decimal.Decimal):
-                    val = float(entry)
-
-                row.append(val)
-
-            row = str(tuple(row))
-
-            if count > 0:
-                row = f" {row}"
-
-            result += row
-
-            count += 1
-
-        return result
-
     def process_in_batch(self, mysql_hook, ch_hook, parameters):
         max_id = None
 
         while True:
             records, min_id, max_id = self.get_cleaned_records(mysql_hook, ch_hook, parameters,
                                                                max_id=max_id)
-
             records_len = len(records)
-
             if records_len > 0:
-                insert_values = self.stringify_insert_values(records)
+                insert_values = stringify_ch_insert_values(records)
                 query = f"INSERT INTO {self.ch_table} VALUES {insert_values}"
                 ch_hook.run(query)
 
