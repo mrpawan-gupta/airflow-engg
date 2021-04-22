@@ -16,7 +16,7 @@ dag_name = f"{ETL_TYPE_EXT_RQST_LOG}_etl"
 
 dag = airflow.DAG(
     dag_name,
-    schedule_interval='*/15 * * * *',
+    schedule_interval=None,
     dagrun_timeout=timedelta(minutes=14),
     template_searchpath=template_search_path,
     default_args=default_args,

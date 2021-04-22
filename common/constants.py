@@ -24,6 +24,7 @@ ETL_BATCH_SIZE = 3000
 # ETL TYPES
 ETL_TYPE_BIZ_LOCATIONS = "biz_locations"
 ETL_TYPE_EXT_RQST_LOG = "ext_rqst_log"
+ETL_TYPE_ES_EXT_RQST_LOG = "es_ext_rqst_log"
 ETL_TYPE_FEEDBACK = "feedback"
 ETL_TYPE_ORDER_ITEMS = "order_items"
 ETL_TYPE_ORDERS = "orders"
@@ -38,6 +39,7 @@ ETL_TYPE_POINTS_TXN = "points_txn"
 # Click House Tables
 CH_TABLE_BIZ_LOCATIONS = 'default.biz_locations'
 CH_TABLE_EXT_RQST_LOG = 'default.externalsystemrequestlog'
+CH_TABLE_EXT_RQST_LOG_ES = 'default.es_externalsystemrequestlog'
 CH_TABLE_FEEDBACK = 'default.feedback'
 CH_TABLE_ORDER_ITEMS = 'default.order_items'
 CH_TABLE_ORDERS = 'default.orders'

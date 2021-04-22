@@ -1,6 +1,7 @@
 import codecs
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
+import decimal
 from hashlib import md5
 from itertools import islice
 
@@ -51,6 +52,35 @@ def get_timestamp_from_ch(query, parameters=None):
         return datetime.now() - timedelta(minutes=20)
 
     return val
+
+
+def stringify_ch_insert_values(records):
+    result = ""
+
+    count = 0
+    for rec in records:
+        row = []
+        for entry in rec:
+            val = entry
+            if isinstance(entry, (datetime, date)):
+                val = str(entry)
+            if isinstance(entry, str):
+                val = entry.replace('"', '').replace("'", "")
+            if isinstance(entry, decimal.Decimal):
+                val = float(entry)
+
+            row.append(val)
+
+        row = str(tuple(row))
+
+        if count > 0:
+            row = f" {row}"
+
+        result += row
+
+        count += 1
+
+    return result
 
 
 es_conn = None

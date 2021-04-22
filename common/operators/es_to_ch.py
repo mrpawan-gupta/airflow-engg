@@ -1,27 +1,34 @@
+import logging
 import datetime
-import decimal
+from typing import List
 
 from airflow.models import BaseOperator
+from airflow.providers.mysql.hooks.mysql import MySqlHook
 from airflow_clickhouse_plugin.hooks import ClickHouseHook
 
 from elasticsearch_dsl import Search, Q
-from ..utils import get_es_conn
+from ..utils import get_es_conn, stringify_ch_insert_values
 
 
-class ESToCHOperator(BaseOperator):
-    ui_color = '#39de01d'
+logger = logging.getLogger(__name__)
+
+
+class ElasticToClickHouseOperator(BaseOperator):
+    ui_color = '#03ad1c'
 
     MAX_BATCH_SIZE = 5000
 
     def __init__(self,
-                 ch_conn_id,
-                 ch_table,
-                 filters=None,
-                 batch_rotate_field=None,
-                 batch_rotate_param=None,
-                 batch_size=None,
-                 mutable=False,
-                 for_update=False,
+                 es_index_pattern: str,
+                 es_fields_ch_ordered: List,
+
+                 ch_conn_id: str,
+                 ch_table: str,
+
+                 mysql_conn_id: str,
+                 sql: str,
+
+                 batch_size: int,
                  *args, **kwargs):
 
         super().__init__(*args, **kwargs)
@@ -29,89 +36,61 @@ class ESToCHOperator(BaseOperator):
         if batch_size > self.MAX_BATCH_SIZE:
             raise ValueError(f"Batch size can not be more than {self.MAX_BATCH_SIZE}")
 
+        self.mysql_conn_id = mysql_conn_id
+        self.mysql_hook = MySqlHook(mysql_conn_id)
+        self.sql = sql
+
         self.ch_conn_id = ch_conn_id
-        self.ch_table = ch_table
         self.ch_hook = ClickHouseHook(ch_conn_id)
+        self.ch_table = ch_table
 
-        self.filters = filters
-        self.batch_rotate_field = batch_rotate_field
-        self.batch_rotate_param = batch_rotate_param
+        self.es_conn = get_es_conn()
+        self.es_index_pattern = es_index_pattern
+        self.es_fields_ch_ordered = es_fields_ch_ordered
+
         self.batch_size = batch_size
-        self.mutable = mutable
-        self.for_update = for_update
 
-    def get_cleaned_records(self, mysql_hook, ch_hook, parameters, max_id=None):
-        sql = self.sql.format(filters=self.filters, limit=self.limit)
-        new_parameters = parameters.copy()
+    def get_cleaned_records(self, start_dt, end_dt):
+        s = Search(using=self.es_conn, index=self.es_index_pattern)
+        s = s.filter('range', created={'gte': start_dt, 'lt': end_dt})
+        # s = s.sort('created')
+        s = s.source(self.es_fields_ch_ordered)
 
-        if self.batch_rotate_field is not None:
-            if self.batch_rotate_param is None:
-                raise ValueError("With batch_rotate_field, batch_rotate_param must be passed")
+        cleaned_records = []
+        s_count = s.count()
+        if s_count == 0:
+            return cleaned_records
 
-            if max_id is not None:
-                new_parameters.update({self.batch_rotate_param: max_id})
-                filters = f"{self.filters} AND {self.batch_rotate_field} > %({self.batch_rotate_param})s"
-                sql = self.sql.format(filters=filters, limit=self.limit)
+        es_records = s[0:s_count].execute()
+        for r in es_records:
+            tmp = [r.meta.id]
+            r_dict = r.to_dict()
+            tmp += [r_dict.get(k, '') for k in self.es_fields_ch_ordered]
+            cleaned_records.append(tmp)
 
-        mysql_records = mysql_hook.get_records(sql, parameters=new_parameters)
+        return cleaned_records
 
-        min_id = 0
-        max_id = 0
-        if len(mysql_records):
-            min_id = mysql_records[0][0]
-            max_id = mysql_records[-1][0]
-        else:
-            return mysql_records, min_id, max_id
-        records = mysql_records
+    def process(self, start_dt, end_dt):
+        cur_start = start_dt
+        while cur_start < end_dt:
+            cur_end = cur_start + datetime.timedelta(minutes=1)
+            if cur_end > end_dt:
+                cur_end = end_dt
 
-        return records, min_id, max_id
-
-    @staticmethod
-    def stringify_insert_values(records):
-        result = ""
-
-        count = 0
-        for rec in records:
-            row = []
-            for entry in rec:
-                val = entry
-                if isinstance(entry, (datetime.datetime, datetime.date)):
-                    val = str(entry)
-                if isinstance(entry, str):
-                    val = entry.replace('"', '').replace("'", "")
-                if isinstance(entry, decimal.Decimal):
-                    val = float(entry)
-
-                row.append(val)
-
-            row = str(tuple(row))
-
-            if count > 0:
-                row = f" {row}"
-
-            result += row
-
-            count += 1
-
-        return result
-
-    def process(self, parameters):
-        while True:
-            records, min_id, max_id = self.get_cleaned_records(parameters)
-
-            records_len = len(records)
-
-            if records_len > 0:
-                insert_values = self.stringify_insert_values(records)
-                query = f"INSERT INTO {self.ch_table} VALUES {insert_values}"
-                self.ch_hook.run(query)
-            else:
+            records = self.get_cleaned_records(cur_start, cur_end)
+            if len(records) == 0:
                 break
+            insert_values = stringify_ch_insert_values(records)
+            query = f"INSERT INTO {self.ch_table} VALUES {insert_values}"
+            self.ch_hook.run(query)
 
-            if len(records) < self.batch_size:
-                break
+            cur_start = cur_end
 
     def execute(self, context):
         etl_meta = context['ti'].xcom_pull(task_ids='setup_task')
         parameters = etl_meta['parameters']
-        self.process(parameters=parameters)
+        start_dt = (parameters['last_etl_time'] - datetime.timedelta(minutes=1))\
+            .replace(second=0, microsecond=0)
+        end_dt = (parameters['etl_start_time'] - datetime.timedelta(minutes=1))\
+            .replace(second=0, microsecond=0)
+        self.process(start_dt, end_dt)
