@@ -53,11 +53,15 @@ class ElasticToClickHouseOperator(BaseOperator):
     def get_cleaned_records(self, start_dt, end_dt):
         s = Search(using=self.es_conn, index=self.es_index_pattern)
         s = s.filter('range', created={'gte': start_dt, 'lt': end_dt})
-        s = s.sort('created')
+        # s = s.sort('created')
         s = s.source(self.es_fields_ch_ordered)
 
         cleaned_records = []
-        es_records = s[:].execute()
+        s_count = s.count()
+        if s_count == 0:
+            return cleaned_records
+
+        es_records = s[0:s_count].execute()
         for r in es_records:
             tmp = [r.meta.id]
             r_dict = r.to_dict()
@@ -67,14 +71,13 @@ class ElasticToClickHouseOperator(BaseOperator):
         return cleaned_records
 
     def process(self, start_dt, end_dt):
-        interval = 2  # in minutes
         cur_start = start_dt
         while cur_start < end_dt:
-            cur_end = cur_start + datetime.timedelta(minutes=interval)
+            cur_end = cur_start + datetime.timedelta(minutes=1)
             if cur_end > end_dt:
                 cur_end = end_dt
 
-            records, offset = self.get_cleaned_records(cur_start, cur_end)
+            records = self.get_cleaned_records(cur_start, cur_end)
             if len(records) == 0:
                 break
             insert_values = stringify_ch_insert_values(records)
