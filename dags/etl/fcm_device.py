@@ -10,8 +10,8 @@ etl_info = {
     "create_filters": f"AND d.created >= %(last_etl_time)s AND d.created <= %(etl_start_time)s",
     "update_filters": f"AND d.updated >= %(last_etl_time)s AND d.created <= %(last_etl_time)s",
     "ch_table": CH_TABLE_FCM_DEVICE,
-    "batch_rotate_field": "co.id",
-    "batch_rotate_param": "co_id",
+    "batch_rotate_field": "d.id",
+    "batch_rotate_param": "d_id",
     "mutable": True
 }
 dag_name = f"{ETL_TYPE_FCM_DEVICE}_etl"
