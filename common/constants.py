@@ -34,6 +34,7 @@ ETL_TYPE_PURCHASE_ITEMS = "purchase_items"
 ETL_TYPE_USERS = "users"
 ETL_TYPE_WALLET_TXN = "wallet_txn"
 ETL_TYPE_POINTS_TXN = "points_txn"
+ETL_TYPE_FCM_DEVICE = "fcm_device"
 
 
 # Click House Tables
@@ -49,3 +50,4 @@ CH_TABLE_PURCHASE_ITEMS = 'default.purchase_items'
 CH_TABLE_USERS = 'default.users'
 CH_TABLE_WALLET_TXN = 'default.wallet_txn'
 CH_TABLE_POINTS_TXN = 'default.points_txn'
+CH_TABLE_FCM_DEVICE = 'default.fcm_device'

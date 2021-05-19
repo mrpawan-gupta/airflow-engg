@@ -13,7 +13,7 @@ MYSQL_R_DB=$MYSQL_R_DB
 DATA_FILES_SUFFIX=$DATA_FILES_SUFFIX
 
 
-if [[ ! $TYPE =~ ^(users|orders|order_items|biz_locations|ext_rqst_log|feedback|purchase_items|purchases|wallet_txn|points_txn|order_discounts)$ ]]; then
+if [[ ! $TYPE =~ ^(users|orders|order_items|biz_locations|ext_rqst_log|feedback|purchase_items|purchases|wallet_txn|points_txn|order_discounts|fcm_device)$ ]]; then
     echo "Unknown script type"
     exit 1;
 fi
@@ -62,6 +62,10 @@ elif [[ $TYPE = order_discounts ]]; then
     ALIAS="od"
     TABLE="common_orderdiscountdetails AS od"
     ID_FIELD="od.id"
+elif [[ $TYPE = fcm_device ]]; then
+    ALIAS="d"
+    TABLE="push_notifications_fcmdevice AS d"
+    ID_FIELD="d.id"
 fi
 
 LOG_FILE="/opt/urbanpiper/logs/extract/extract-$TYPE-$(date '+%Y-%m-%d').log"
