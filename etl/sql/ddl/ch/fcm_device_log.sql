@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS default.fcm_device(
+CREATE TABLE IF NOT EXISTS default.fcm_device_log(
   id                    UInt64,
   biz_id                UInt64,
   user_id               Nullable(UInt64),
