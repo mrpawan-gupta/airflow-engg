@@ -53,7 +53,6 @@ class ElasticToClickHouseOperator(BaseOperator):
     def get_cleaned_records(self, start_dt, end_dt):
         s = Search(using=self.es_conn, index=self.es_index_pattern)
         s = s.filter('range', created={'gte': start_dt, 'lt': end_dt})
-        # s = s.sort('created')
         s = s.source(self.es_fields_ch_ordered)
 
         cleaned_records = []
@@ -73,7 +72,7 @@ class ElasticToClickHouseOperator(BaseOperator):
     def process(self, start_dt, end_dt):
         cur_start = start_dt
         while cur_start < end_dt:
-            cur_end = cur_start + datetime.timedelta(minutes=1)
+            cur_end = cur_start + datetime.timedelta(minutes=3)
             if cur_end > end_dt:
                 cur_end = end_dt
 
