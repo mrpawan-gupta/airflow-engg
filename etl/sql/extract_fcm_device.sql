@@ -9,6 +9,7 @@ SELECT
     d.active,
     COALESCE(d.reason_inactive, "") AS reason_inactive,
     COALESCE(d.created, "") AS created,
+    COALESCE(d.updated, "") AS updated
 FROM
     push_notifications_fcmdevice d
 WHERE d.biz_id IS NOT NULL

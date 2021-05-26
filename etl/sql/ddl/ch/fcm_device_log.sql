@@ -9,6 +9,6 @@ CREATE TABLE IF NOT EXISTS default.fcm_device_log(
   active                Nullable(UInt8),
   reason_inactive       Nullable(String),
   created               DateTime,
-  updated               DateTime,
+  updated               DateTime
 ) ENGINE = MergeTree ORDER BY (biz_id, id)
 SETTINGS storage_policy='ebs_gp2_1_primary';
