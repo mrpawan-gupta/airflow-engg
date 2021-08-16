@@ -24,7 +24,7 @@ dag = airflow.DAG(
     schedule_interval='*/1 * * * *',
     dagrun_timeout=timedelta(minutes=15),
     default_args=default_args,
-    max_active_runs=3,
+    max_active_runs=4,
     catchup=False
 )
 

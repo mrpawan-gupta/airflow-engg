@@ -134,3 +134,31 @@ class WebhookDeliveryDoc(Document):
     @staticmethod
     def get_id(msg: str) -> str:
         return get_md5_hash(msg)
+
+
+class PosIntWebhookDeliveryDoc(WebhookDeliveryDoc):
+    class Index:
+        name = f'pos_int_webhook_delivery_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
+        settings = WebhookDeliveryDoc.Index.settings
+
+    @staticmethod
+    def get_doc(data: json) -> Document:
+        obj = WebhookDeliveryDoc.get_doc(data)
+        id_hash = obj.meta.id
+        obj_payload = obj.to_dict()
+        obj_payload.update({"meta": {"id": id_hash}})
+        return PosIntWebhookDeliveryDoc(**obj_payload)
+
+
+class StagingWebhookDeliveryDoc(WebhookDeliveryDoc):
+    class Index:
+        name = f'staging_webhook_delivery_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
+        settings = WebhookDeliveryDoc.Index.settings
+
+    @staticmethod
+    def get_doc(data: json) -> Document:
+        obj = WebhookDeliveryDoc.get_doc(data)
+        id_hash = obj.meta.id
+        obj_payload = obj.to_dict()
+        obj_payload.update({"meta": {"id": id_hash}})
+        return StagingWebhookDeliveryDoc(**obj_payload)
