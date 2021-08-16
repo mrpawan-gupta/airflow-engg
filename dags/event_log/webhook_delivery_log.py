@@ -6,7 +6,7 @@ from common.constants import (
     AWS_CONN_ID, VAR_WEBHOOK_DELIVERY_QUEUE_URL, VAR_STAGING_WEBHOOK_DELIVERY_QUEUE_URL,
     VAR_POS_INT_WEBHOOK_DELIVERY_QUEUE_URL
 )
-from event_log.es.doc import WebhookDeliveryDoc
+from event_log.es.doc import WebhookDeliveryDoc, PosIntWebhookDeliveryDoc, StagingWebhookDeliveryDoc
 
 
 default_args = {
@@ -48,7 +48,7 @@ pos_int_sqs_to_es_task = SQSToES(
     task_id="pos_int_event_log_webhook_delivery",
     aws_conn_id=AWS_CONN_ID,
     queue_url_var=VAR_POS_INT_WEBHOOK_DELIVERY_QUEUE_URL,
-    es_doc_class=PosIntExtRqstLogDoc,
+    es_doc_class=PosIntWebhookDeliveryDoc,
     dag=pos_int_dag
 )
 
@@ -65,6 +65,6 @@ staging_sqs_to_es_task = SQSToES(
     task_id="staging_event_log_webhook_delivery",
     aws_conn_id=AWS_CONN_ID,
     queue_url_var=VAR_STAGING_WEBHOOK_DELIVERY_QUEUE_URL,
-    es_doc_class=StagingExtRqstLogDoc,
+    es_doc_class=StagingWebhookDeliveryDoc,
     dag=staging_dag
 )
