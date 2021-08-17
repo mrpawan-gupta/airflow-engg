@@ -26,8 +26,8 @@ class ExtRqstLogDoc(Document):
     class Index:
         name = f'ext_rqst_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
         settings = {
-            "number_of_shards": 7,
-            "number_of_replicas": 0,
+            "number_of_shards": 5,
+            "number_of_replicas": 1,
             "index.refresh_interval": "30s"
         }
 
@@ -103,8 +103,8 @@ class WebhookDeliveryDoc(Document):
     class Index:
         name = f'webhook_delivery_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
         settings = {
-            "number_of_shards": 7,
-            "number_of_replicas": 0,
+            "number_of_shards": 5,
+            "number_of_replicas": 1,
             "index.refresh_interval": "30s"
         }
 
