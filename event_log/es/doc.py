@@ -84,6 +84,7 @@ class StagingExtRqstLogDoc(ExtRqstLogDoc):
 
 
 class WebhookDeliveryDoc(Document):
+    delivery_id = Keyword()
     webhook_id = Integer()
     created = Date()
     biz_id = Integer()
@@ -114,6 +115,7 @@ class WebhookDeliveryDoc(Document):
 
         return WebhookDeliveryDoc(
             meta={"id": id_hash},
+            delivery_id=data["delivery_id"],
             webhook_id=data["webhook_id"],
             created=datetime.strptime(data["created"], "%Y-%m-%d %H:%M:%S"),
             biz_id=data["biz_id"],
