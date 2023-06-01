@@ -21,6 +21,7 @@ dag = airflow.DAG(
     schedule_interval='*/30 * * * *',
     dagrun_timeout=timedelta(minutes=10),
     template_searchpath=template_search_path,
+    max_active_runs=1,
     default_args=default_args,
 )
 

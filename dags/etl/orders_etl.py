@@ -10,12 +10,7 @@ etl_info = {
     "create_filters": f"AND co.created >= %(last_etl_time)s AND co.created <= %(etl_start_time)s",
     "update_filters": f"""
                         AND co.created < %(last_etl_time)s
-                        AND co.id IN (
-                            SELECT DISTINCT(order_id) AS order_id
-                            FROM common_orderstatusupdate
-                            WHERE created >= %(last_etl_time)s
-                            ORDER BY order_id
-                        )
+                        AND co.id IN %(order_ids)s
                       """,
     "ch_table": CH_TABLE_ORDERS,
     "batch_rotate_field": "co.id",
@@ -27,8 +22,9 @@ dag_name = f"{ETL_TYPE_ORDERS}_etl"
 dag = airflow.DAG(
     dag_name,
     schedule_interval='*/5 * * * *',
-    dagrun_timeout=timedelta(minutes=4),
+    dagrun_timeout=timedelta(minutes=30),
     template_searchpath=template_search_path,
+    max_active_runs=1,
     default_args=default_args,
 )
 

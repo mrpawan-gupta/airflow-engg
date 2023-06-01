@@ -1,11 +1,15 @@
 import datetime
 import decimal
+import logging
 
 from airflow.models import BaseOperator
 from airflow.providers.mysql.hooks.mysql import MySqlHook
 from airflow_clickhouse_plugin.hooks import ClickHouseHook
 
-from ..utils import stringify_ch_insert_values
+from ..utils import stringify_ch_insert_values, chunks
+
+logging.basicConfig()
+logger = logging.getLogger(__name__)
 
 
 class MySQLToClickHouseOperator(BaseOperator):
@@ -51,9 +55,11 @@ class MySQLToClickHouseOperator(BaseOperator):
             if v is None or (isinstance(v, str) and len(v.strip()) == 0):
                 new_records[i] = old_records[i]
 
-    def get_cleaned_records(self, mysql_hook, ch_hook, parameters, max_id=None):
+    def get_cleaned_records(self, mysql_hook, ch_hook, parameters, max_id=None, osu_chunk=None):
         sql = self.sql.format(filters=self.filters, limit=self.limit)
         new_parameters = parameters.copy()
+        if self.for_update and osu_chunk is not None:
+            new_parameters["order_ids"] = [i[0] for i in osu_chunk]
 
         if self.batch_rotate_field is not None:
             if self.batch_rotate_param is None:
@@ -113,7 +119,7 @@ class MySQLToClickHouseOperator(BaseOperator):
 
         return records, min_id, max_id
 
-    def process_in_batch(self, mysql_hook, ch_hook, parameters):
+    def process_in_batch(self, mysql_hook, ch_hook, parameters, osu_chunk=None):
         max_id = None
 
         while True:
@@ -135,14 +141,45 @@ class MySQLToClickHouseOperator(BaseOperator):
         mysql_hook = MySqlHook(self.mysql_conn_id)
         ch_hook = ClickHouseHook(self.ch_conn_id)
         etl_meta = context['ti'].xcom_pull(task_ids='setup_task')
-        parameters = etl_meta['parameters']
+        if etl_meta:
+            parameters = etl_meta['parameters']
+        else:
+            parameters = {}
 
         if self.batch_rotate_field is not None:
-            self.process_in_batch(mysql_hook, ch_hook, parameters)
+            if "common_order co" in self.sql:
+                if self.for_update:
+                    osu_query = """
+                        SELECT DISTINCT(order_id) AS order_id
+                        FROM common_orderstatusupdate
+                        WHERE created >= %(last_etl_time)s
+                        ORDER BY order_id
+                    """
+                    osu_records = mysql_hook.get_records(osu_query, parameters=parameters)
+                    for chunk in chunks(osu_records, size=3000):
+                        self.process_in_batch(mysql_hook, ch_hook, parameters, osu_chunk=chunk)
+                else:
+                    last_etl_time = parameters["last_etl_time"]
+                    etl_start_time = parameters["etl_start_time"]
+                    if abs((etl_start_time - last_etl_time).total_seconds()) > 600:
+                        new_last_etl_time = last_etl_time
+                        new_etl_start_time = new_last_etl_time + datetime.timedelta(minutes=10)
+                        while new_etl_start_time < etl_start_time:
+                            parameters["last_etl_time"] = new_last_etl_time
+                            parameters["etl_start_time"] = new_etl_start_time
+                            self.process_in_batch(mysql_hook, ch_hook, parameters)
+                            new_last_etl_time = new_etl_start_time
+                            new_etl_start_time = new_last_etl_time + datetime.timedelta(minutes=10)
+                        parameters["etl_start_time"] = etl_start_time
+                        parameters["last_etl_time"] = parameters["last_etl_time"]
+                    else:
+                        self.process_in_batch(mysql_hook, ch_hook, parameters)
+            else:
+                self.process_in_batch(mysql_hook, ch_hook, parameters)
         else:
             records, _, _ = self.get_cleaned_records(mysql_hook, ch_hook, parameters)
 
             if len(records):
-                insert_values = self.stringify_insert_values(records)
+                insert_values = stringify_ch_insert_values(records)
                 query = f"INSERT INTO {self.ch_table} VALUES {insert_values}"
                 ch_hook.run(query)

@@ -21,9 +21,9 @@ default_args = {
 dag = airflow.DAG(
     "webhook_delivery_event_log",
     schedule_interval='*/1 * * * *',
-    dagrun_timeout=timedelta(minutes=15),
+    dagrun_timeout=timedelta(minutes=30),
     default_args=default_args,
-    max_active_runs=4,
+    max_active_runs=20,
     catchup=False
 )
 

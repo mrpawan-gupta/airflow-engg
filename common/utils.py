@@ -1,3 +1,4 @@
+import time
 import codecs
 import logging
 from datetime import datetime, timedelta, date
@@ -115,5 +116,6 @@ def ingest_in_bulk(data, get_doc):
 
     s_time = datetime.utcnow()
     logger.info(f"processing_bulk_ingest, rqst_strt_time={s_time}")
-    bulk(get_es_conn(), result)
+    bulk(get_es_conn(), result, chunk_size=500)
     logger.info(f"processing_bulk_done, time_taken={(datetime.utcnow() - s_time).total_seconds()}")
+    time.sleep(1)
