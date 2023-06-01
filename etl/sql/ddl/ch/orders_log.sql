@@ -55,7 +55,12 @@ CREATE TABLE IF NOT EXISTS default.orders_log(
     user_id                             UInt64,
     userbiz_id                          Nullable(UInt64),
     wallet_credit_applied               Nullable(Float64),
-    merchant_discount                   Nullable(Float64)
+    merchant_discount                   Nullable(Float64),
+    aggr_discount                       Nullable(Float64),
+    item_aggr_tax                       Nullable(Float64),
+    order_aggr_tax                      Nullable(Float64),
+    merchant_total                      Nullable(Float64),
+    merchant_tax                        Nullable(Float64)
 ) ENGINE=MergeTree
 ORDER BY (biz_id, id)
 SETTINGS storage_policy = 'ebs_gp2_1_primary';

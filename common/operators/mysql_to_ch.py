@@ -58,7 +58,7 @@ class MySQLToClickHouseOperator(BaseOperator):
     def get_cleaned_records(self, mysql_hook, ch_hook, parameters, max_id=None, osu_chunk=None):
         sql = self.sql.format(filters=self.filters, limit=self.limit)
         new_parameters = parameters.copy()
-        if self.for_update and osu_chunk is not None:
+        if osu_chunk is not None:
             new_parameters["order_ids"] = [i[0] for i in osu_chunk]
 
         if self.batch_rotate_field is not None:
@@ -159,6 +159,12 @@ class MySQLToClickHouseOperator(BaseOperator):
                     for chunk in chunks(osu_records, size=3000):
                         self.process_in_batch(mysql_hook, ch_hook, parameters, osu_chunk=chunk)
                 else:
+                    order_create_query = """
+                        SELECT id
+                        FROM common_order
+                        WHERE created >= %(last_etl_time)s
+                        AND co.created <= %(etl_start_time)s
+                    """
                     last_etl_time = parameters["last_etl_time"]
                     etl_start_time = parameters["etl_start_time"]
                     if abs((etl_start_time - last_etl_time).total_seconds()) > 600:
@@ -167,13 +173,20 @@ class MySQLToClickHouseOperator(BaseOperator):
                         while new_etl_start_time < etl_start_time:
                             parameters["last_etl_time"] = new_last_etl_time
                             parameters["etl_start_time"] = new_etl_start_time
-                            self.process_in_batch(mysql_hook, ch_hook, parameters)
+
+                            new_ids = mysql_hook.get_records(order_create_query, parameters=parameters)
+                            for chunk in chunks(new_ids, size=3000):
+                                self.process_in_batch(mysql_hook, ch_hook, parameters, osu_chunk=chunk)
+
                             new_last_etl_time = new_etl_start_time
                             new_etl_start_time = new_last_etl_time + datetime.timedelta(minutes=10)
+
                         parameters["etl_start_time"] = etl_start_time
                         parameters["last_etl_time"] = parameters["last_etl_time"]
                     else:
-                        self.process_in_batch(mysql_hook, ch_hook, parameters)
+                        new_ids = mysql_hook.get_records(order_create_query, parameters=parameters)
+                        for chunk in chunks(new_ids, size=3000):
+                            self.process_in_batch(mysql_hook, ch_hook, parameters, osu_chunk=chunk)
             else:
                 self.process_in_batch(mysql_hook, ch_hook, parameters)
         else:
