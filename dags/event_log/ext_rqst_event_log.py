@@ -22,9 +22,9 @@ default_args = {
 dag = airflow.DAG(
     "ext_rqst_event_log",
     schedule_interval='*/1 * * * *',
-    dagrun_timeout=timedelta(minutes=15),
+    dagrun_timeout=timedelta(minutes=30),
     default_args=default_args,
-    max_active_runs=4,
+    max_active_runs=20,
     catchup=False
 )
 
@@ -41,7 +41,7 @@ pos_int_dag = airflow.DAG(
     schedule_interval='*/1 * * * *',
     dagrun_timeout=timedelta(minutes=15),
     default_args=default_args,
-    max_active_runs=3,
+    max_active_runs=1,
     catchup=False
 )
 
@@ -58,7 +58,7 @@ staging_dag = airflow.DAG(
     schedule_interval='*/1 * * * *',
     dagrun_timeout=timedelta(minutes=15),
     default_args=default_args,
-    max_active_runs=3,
+    max_active_runs=1,
     catchup=False
 )
 

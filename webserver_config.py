@@ -48,6 +48,7 @@ if eval(os.environ.get("IS_GOOGLE_AUTH", 'False')):
     AUTH_TYPE = AUTH_OAUTH
 else:
     AUTH_TYPE = AUTH_DB
+AUTH_TYPE = AUTH_DB
 
 GOOGLE_KEY = os.environ.get("GOOGLE_KEY", "")
 GOOGLE_SECRET_KEY = os.environ.get("GOOGLE_SECRET_KEY")

@@ -34,9 +34,9 @@ class SQSToES(BaseOperator):
 
         processed_msgs = 0
         empty_check = 0
-        empty_check_max = 2
+        empty_check_max = 3
 
-        while processed_msgs < 15001 and empty_check < empty_check_max:
+        while processed_msgs < 60001 and empty_check < empty_check_max:
             msg_to_index = {}
             msg_entities = {}
 
@@ -61,6 +61,9 @@ class SQSToES(BaseOperator):
                         continue
                     else:
                         break
+                else:
+                    if empty_check > 0:
+                        empty_check = 0
 
             if len(msg_to_index) > 0:
                 ingest_in_bulk(msg_to_index.values(), self.es_doc_class.get_doc)

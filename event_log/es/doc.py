@@ -24,7 +24,7 @@ class ExtRqstLogDoc(Document):
     attempt = Integer()
 
     class Index:
-        name = f'ext_rqst_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
+        name = f'ext_rqst_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}-3'
         settings = {
             "number_of_shards": 5,
             "number_of_replicas": 1,
@@ -102,7 +102,8 @@ class WebhookDeliveryDoc(Document):
     elapsed_time = Float()
 
     class Index:
-        name = f'webhook_delivery_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
+        # name = f'webhook_delivery_log-{(datetime.now() - timedelta(days=datetime.now().weekday())).date()}'
+        name = f'webhook_delivery_log-{datetime.now().date()}-2'
         settings = {
             "number_of_shards": 5,
             "number_of_replicas": 1,
