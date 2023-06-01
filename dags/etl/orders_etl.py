@@ -7,11 +7,7 @@ from common.constants import ETL_TYPE_ORDERS, CH_TABLE_ORDERS
 
 
 etl_info = {
-    "create_filters": f"""
-                        AND co.created >= %(last_etl_time)s
-                        AND co.created <= %(etl_start_time)s
-                        AND co.id IN %(order_ids)s
-                      """,
+    "create_filters": f"AND co.created >= %(last_etl_time)s AND co.created <= %(etl_start_time)s",
     "update_filters": f"""
                         AND co.created < %(last_etl_time)s
                         AND co.id IN %(order_ids)s
