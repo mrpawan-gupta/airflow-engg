@@ -124,7 +124,7 @@ class MySQLToClickHouseOperator(BaseOperator):
 
         while True:
             records, min_id, max_id = self.get_cleaned_records(mysql_hook, ch_hook, parameters,
-                                                               max_id=max_id)
+                                                               max_id=max_id, osu_chunk=osu_chunk)
             records_len = len(records)
             if records_len > 0:
                 insert_values = stringify_ch_insert_values(records)
