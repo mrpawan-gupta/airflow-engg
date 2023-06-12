@@ -163,7 +163,7 @@ class MySQLToClickHouseOperator(BaseOperator):
                         SELECT id
                         FROM common_order
                         WHERE created >= %(last_etl_time)s
-                        AND co.created <= %(etl_start_time)s
+                        AND created <= %(etl_start_time)s
                     """
                     last_etl_time = parameters["last_etl_time"]
                     etl_start_time = parameters["etl_start_time"]
