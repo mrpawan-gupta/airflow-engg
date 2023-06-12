@@ -107,7 +107,7 @@ SELECT
     COALESCE(co.time_slot_end, "") AS time_slot_end,
     COALESCE(co.time_slot_start, "") AS time_slot_start,
     COALESCE(co.total_charges, 0.0) AS total_charges,
-    ROUND(COALESCE(co.total_taxes, 0.0), 3) AS total_taxes,
+    ROUND(COALESCE(co.total_taxes, 0.0), 4) AS total_taxes,
     COALESCE(co.total_weight, 0.0) AS total_weight,
     COALESCE(co.transaction_id, "") AS transaction_id,
     COALESCE(co.updated, "0000-00-00 00:00:00") AS updated,
@@ -118,9 +118,9 @@ SELECT
     COALESCE(od.aggr_discount, 0.0) AS aggr_discount,
     COALESCE(bcv_item_tax.aggr_tax, 0.0) AS item_aggr_tax,
     COALESCE(bcv_order_tax.aggr_tax, 0.0) AS order_aggr_tax,
-    ROUND(COALESCE(co.order_total, 0) + COALESCE(od.aggr_discount, 0.0) - COALESCE(bcv_item_tax.aggr_tax, 0.0) - COALESCE(bcv_order_tax.aggr_tax, 0.0), 3) AS merchant_total,
+    ROUND(COALESCE(co.order_total, 0) + COALESCE(od.aggr_discount, 0.0) - COALESCE(bcv_item_tax.aggr_tax, 0.0) - COALESCE(bcv_order_tax.aggr_tax, 0.0), 4) AS merchant_total,
     ROUND(COALESCE(co.item_level_total_taxes, 0) + COALESCE(co.order_level_total_taxes, 0)
-          - COALESCE(bcv_item_tax.aggr_tax, 0.0) - COALESCE(bcv_order_tax.aggr_tax, 0.0), 3) AS merchant_tax
+          - COALESCE(bcv_item_tax.aggr_tax, 0.0) - COALESCE(bcv_order_tax.aggr_tax, 0.0), 4) AS merchant_tax
 FROM common_order co
 LEFT JOIN common_bizlocation bl ON co.biz_location_id=bl.biz_location_id
 LEFT JOIN common_userbiz ub ON ub.biz_id=co.biz_id AND ub.user_id=co.user_id
@@ -135,13 +135,13 @@ LEFT JOIN (
          WHEN od.is_merchant_discount = 1 THEN od.value
          ELSE 0
         END
-     ), 000) AS merchant_discount,
+     ), 4) AS merchant_discount,
     ROUND(SUM(
         CASE
          WHEN od.is_merchant_discount = 0 THEN od.value
          ELSE 0
         END
-    ), 000) AS aggr_discount
+    ), 4) AS aggr_discount
     FROM common_orderdiscountdetails od
     WHERE od.order_id in (select id from common_order co where {filters})
     GROUP BY od.order_id
@@ -149,7 +149,7 @@ LEFT JOIN (
 LEFT JOIN (
     SELECT
     oi.order_id,
-    ROUND(SUM(COALESCE(bcv_tax.value, 0)), 3) as aggr_tax
+    ROUND(SUM(COALESCE(bcv_tax.value, 0)), 4) as aggr_tax
     FROM common_orderitem oi
     LEFT JOIN common_billcomponentvalue bcv_tax
         ON bcv_tax.object_id=oi.id AND bcv_tax.content_type_id=62 AND bcv_tax.type="tax"
@@ -160,7 +160,7 @@ LEFT JOIN (
 LEFT JOIN (
     SELECT
     bcv_charge.object_id as order_id,
-    ROUND(SUM(COALESCE(bcv_charge_tax.value, 0)), 3) AS aggr_tax
+    ROUND(SUM(COALESCE(bcv_charge_tax.value, 0)), 4) AS aggr_tax
     FROM common_billcomponentvalue bcv_charge
     LEFT JOIN common_billcomponentvalue bcv_charge_tax
         ON bcv_charge_tax.object_id=bcv_charge.id AND bcv_charge_tax.content_type_id=182 AND bcv_charge_tax.type="tax"

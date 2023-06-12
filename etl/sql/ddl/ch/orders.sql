@@ -22,4 +22,4 @@ AS SELECT
     total_taxes, total_weight, transaction_id, updated, user_id,
     userbiz_id, wallet_credit_applied, merchant_discount, aggr_discount,
     item_aggr_tax, order_aggr_tax, merchant_total, merchant_tax
-FROM default.orders_log;
+FROM default.orders_v2;
